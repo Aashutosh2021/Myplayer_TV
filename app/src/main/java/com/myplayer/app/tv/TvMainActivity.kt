@@ -1,21 +1,28 @@
 package com.myplayer.app.tv
 
+import android.Manifest
 import android.app.SearchManager
 import android.app.UiModeManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
 import com.myplayer.app.playback.MusicController
+import com.myplayer.app.ui.components.WhatsNewDialog
+import com.myplayer.app.ui.components.WhatsNewRepository
+import com.myplayer.app.ui.myplayer.MyPlayerRemoteNotificationManager
 import com.myplayer.app.ui.opentune.OpenTuneUiPrefs
 import com.myplayer.app.ui.theme.MyPlayerTheme
 import com.myplayer.app.ui.theme.ThemeState
@@ -46,6 +53,14 @@ class TvMainActivity : ComponentActivity() {
     lateinit var musicController: MusicController
 
     private var voiceQueryState by mutableStateOf<String?>(null)
+    private var showWhatsNew by mutableStateOf(false)
+
+    private val requestNotificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            if (isGranted) {
+                MyPlayerRemoteNotificationManager.onNotificationPermissionGranted(this)
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,7 +68,20 @@ class TvMainActivity : ComponentActivity() {
         OpenTuneUiPrefs.load(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        MyPlayerRemoteNotificationManager.startAutoPolling(this)
+
         extractVoiceSearchQuery(intent)?.let { voiceQueryState = it }
+        if (WhatsNewRepository.shouldShow(this)) {
+            showWhatsNew = true
+        }
 
         setContent {
             MyPlayerTheme(darkTheme = true) {
@@ -61,6 +89,14 @@ class TvMainActivity : ComponentActivity() {
                     initialVoiceQuery = voiceQueryState,
                     onConsumeVoiceQuery = { voiceQueryState = null }
                 )
+                if (showWhatsNew) {
+                    WhatsNewDialog(
+                        onDismiss = {
+                            showWhatsNew = false
+                            WhatsNewRepository.markSeen(this@TvMainActivity)
+                        }
+                    )
+                }
             }
         }
     }

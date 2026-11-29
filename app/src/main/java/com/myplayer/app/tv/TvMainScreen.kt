@@ -22,6 +22,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -36,8 +38,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.myplayer.app.data.recognize.RecognizerUiState
+import com.myplayer.app.playback.userErrorMessage
 import com.myplayer.app.sync.ui.SyncPlayViewModel
 import com.myplayer.app.ui.common.AlbumArtImage
+import com.myplayer.app.ui.myplayer.MyPlayerRemoteNotificationManager
+import com.myplayer.app.ui.myplayer.MyPlayerRemoteNotificationPopupDialog
 import com.myplayer.app.ui.screens.home.HomeViewModel
 import com.myplayer.app.ui.screens.library.LibraryViewModel
 import com.myplayer.app.ui.screens.library.PlaylistDetailViewModel
@@ -45,6 +50,9 @@ import com.myplayer.app.ui.screens.main.MainViewModel
 import com.myplayer.app.ui.screens.nowplaying.LyricsViewModel
 import com.myplayer.app.ui.screens.search.OnlineSearchViewModel
 import com.myplayer.app.ui.screens.settings.SettingsViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.Calendar
 
 enum class TvDestination(val label: String, val icon: ImageVector) {
@@ -72,40 +80,73 @@ fun TvMainScreen(
     tvExtrasViewModel: TvExtrasViewModel = hiltViewModel()
 ) {
     var activeTab by remember { mutableStateOf(TvDestination.HOME) }
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
     val currentSong by mainViewModel.currentSong.collectAsStateWithLifecycle()
     val currentOnlineSong by mainViewModel.currentOnlineSong.collectAsStateWithLifecycle()
     val isPlaying by mainViewModel.isPlaying.collectAsStateWithLifecycle()
-    val positionMs by mainViewModel.currentPosition.collectAsStateWithLifecycle()
-    val durationMs by mainViewModel.currentDuration.collectAsStateWithLifecycle()
+    val playbackError by mainViewModel.playbackError.collectAsStateWithLifecycle()
+    val downloadError by mainViewModel.downloadError.collectAsStateWithLifecycle()
 
     val displayTitle = currentSong?.title ?: currentOnlineSong?.title ?: ""
     val displayArtist = currentSong?.artist ?: currentOnlineSong?.artist ?: ""
     val displayArt = currentSong?.albumArt ?: currentOnlineSong?.thumbnailUrl
 
+    val navFirstFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        MyPlayerRemoteNotificationManager.startAutoPolling(context)
+        runCatching { navFirstFocusRequester.requestFocus() }
+    }
+
+    LaunchedEffect(playbackError) {
+        if (!playbackError.isNullOrBlank()) {
+            delay(5000L)
+            mainViewModel.clearPlaybackError()
+        }
+    }
+    LaunchedEffect(downloadError) {
+        if (!downloadError.isNullOrBlank()) {
+            delay(5000L)
+            mainViewModel.clearDownloadError()
+        }
+    }
+
     // Start Embedded Phone-to-TV LAN Remote Server automatically
     val remoteServer = remember {
         TvRemoteServer(
             onCommand = { action, value ->
-                when (action) {
-                    "playpause" -> mainViewModel.playPause()
-                    "next" -> mainViewModel.skipToNext()
-                    "prev" -> mainViewModel.skipToPrevious()
-                    "fav" -> mainViewModel.toggleFavorite()
-                    "shuffle" -> mainViewModel.toggleShuffle()
-                    "repeat" -> mainViewModel.cycleRepeatMode()
-                    "seek_fwd" -> mainViewModel.seekTo((positionMs + 10_000L).coerceAtMost(durationMs.coerceAtLeast(10_000L)))
-                    "seek_back" -> mainViewModel.seekTo((positionMs - 10_000L).coerceAtLeast(0L))
-                    "search_play" -> {
-                        if (!value.isNullOrBlank()) {
-                            searchViewModel.onSearch(value)
-                            activeTab = TvDestination.SEARCH
+                scope.launch(Dispatchers.Main) {
+                    when (action) {
+                        "playpause" -> mainViewModel.playPause()
+                        "next" -> mainViewModel.skipToNext()
+                        "prev" -> mainViewModel.skipToPrevious()
+                        "fav" -> mainViewModel.toggleFavorite()
+                        "shuffle" -> mainViewModel.toggleShuffle()
+                        "repeat" -> mainViewModel.cycleRepeatMode()
+                        "seek_fwd" -> {
+                            val livePos = mainViewModel.currentPosition.value
+                            val liveDur = mainViewModel.currentDuration.value.coerceAtLeast(10_000L)
+                            mainViewModel.seekTo((livePos + 10_000L).coerceAtMost(liveDur))
+                        }
+                        "seek_back" -> {
+                            val livePos = mainViewModel.currentPosition.value
+                            mainViewModel.seekTo((livePos - 10_000L).coerceAtLeast(0L))
+                        }
+                        "search_play" -> {
+                            if (!value.isNullOrBlank()) {
+                                searchViewModel.onSearch(value)
+                                activeTab = TvDestination.SEARCH
+                            }
                         }
                     }
                 }
             },
-            currentTrackProvider = { displayTitle to displayArtist }
+            currentTrackProvider = {
+                val song = mainViewModel.currentSong.value
+                val online = mainViewModel.currentOnlineSong.value
+                (song?.title ?: online?.title ?: "") to (song?.artist ?: online?.artist ?: "")
+            }
         )
     }
     var remoteLanUrl by remember { mutableStateOf<String?>(null) }
@@ -167,6 +208,7 @@ fun TvMainScreen(
                         val selected = activeTab == tab
                         TvFocusableSurface(
                             onClick = { activeTab = tab },
+                            modifier = if (tab == TvDestination.HOME) Modifier.focusRequester(navFirstFocusRequester) else Modifier,
                             shape = RoundedCornerShape(50),
                             containerColor = if (selected) Color.White.copy(alpha = 0.20f) else Color.White.copy(alpha = 0.06f),
                             focusedContainerColor = TvAccentPurple
@@ -236,7 +278,41 @@ fun TvMainScreen(
                 }
             }
 
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(14.dp))
+
+            val bannerText = playbackError?.let { formatTvStatusMessage(it, "Playback error. Please try again.") }
+                ?: downloadError?.let { formatTvStatusMessage(it, "Download notice.") }
+            if (!bannerText.isNullOrBlank()) {
+                val isErrorBanner = playbackError != null ||
+                    bannerText.contains("failed", ignoreCase = true) ||
+                    bannerText.contains("error", ignoreCase = true) ||
+                    bannerText.contains("can't", ignoreCase = true)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(if (isErrorBanner) TvAccentAmber.copy(alpha = 0.22f) else TvAccentGreen.copy(alpha = 0.22f))
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = if (isErrorBanner) Icons.Rounded.Warning else Icons.Rounded.Info,
+                        contentDescription = null,
+                        tint = if (isErrorBanner) TvAccentAmber else TvAccentGreen,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        text = bannerText,
+                        color = Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
 
             // ── ACTIVE TV TAB CONTENT ──
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -266,7 +342,8 @@ fun TvMainScreen(
                     TvDestination.NOW_PLAYING -> TvNowPlayingScreen(
                         mainViewModel = mainViewModel,
                         lyricsViewModel = lyricsViewModel,
-                        tvExtrasViewModel = tvExtrasViewModel
+                        tvExtrasViewModel = tvExtrasViewModel,
+                        libraryViewModel = libraryViewModel
                     )
                     TvDestination.AUDIO_LAB -> TvAudioLabAndSettingsTab(
                         tvExtrasViewModel = tvExtrasViewModel,
@@ -281,6 +358,17 @@ fun TvMainScreen(
                 }
             }
         }
+    }
+
+    MyPlayerRemoteNotificationManager.activeRemotePopup?.let { remoteNotif ->
+        MyPlayerRemoteNotificationPopupDialog(
+            notification = remoteNotif,
+            onDismiss = { MyPlayerRemoteNotificationManager.dismissActivePopup() },
+            onNavigateToSettings = {
+                MyPlayerRemoteNotificationManager.dismissActivePopup()
+                activeTab = TvDestination.AUDIO_LAB
+            }
+        )
     }
 }
 
@@ -587,7 +675,7 @@ private fun TvSearchAndShazamTab(
             is RecognizerUiState.Failed -> {
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "Recognition: ${st.reason}",
+                    userErrorMessage("Couldn't recognize song. Please try again.", st.reason),
                     color = TvAccentAmber,
                     fontSize = 13.sp,
                     modifier = Modifier.padding(horizontal = 4.dp)

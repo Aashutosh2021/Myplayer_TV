@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import com.myplayer.app.playback.userErrorMessage
 import com.myplayer.app.ui.common.AlbumArtImage
 
 val TvAccentPurple = Color(0xFF7C3AED)
@@ -503,4 +504,14 @@ fun formatTvTime(ms: Long): String {
     val mins = totalSec / 60L
     val secs = totalSec % 60L
     return "%d:%02d".format(mins, secs)
+}
+
+fun formatTvStatusMessage(raw: String, fallback: String): String {
+    val looksTechnical = raw.contains("Exception", ignoreCase = true) ||
+        raw.contains("Error:", ignoreCase = true) ||
+        raw.contains("HTTP ", ignoreCase = true) ||
+        raw.contains("java.", ignoreCase = true) ||
+        raw.contains("android.", ignoreCase = true) ||
+        raw.contains("StackTrace", ignoreCase = true)
+    return if (looksTechnical) userErrorMessage(fallback, raw) else raw
 }

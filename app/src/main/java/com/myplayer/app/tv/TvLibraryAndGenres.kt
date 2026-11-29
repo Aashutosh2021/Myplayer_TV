@@ -10,8 +10,13 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,12 +27,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.myplayer.app.data.local.entity.PlaylistEntity
+import com.myplayer.app.data.online.InnertubeApi
 import com.myplayer.app.data.repository.PlayableSong
 import com.myplayer.app.ui.screens.home.HomeViewModel
 import com.myplayer.app.ui.screens.library.LibraryViewModel
 import com.myplayer.app.ui.screens.library.PlaylistDetailViewModel
 import com.myplayer.app.ui.screens.main.MainViewModel
 import com.myplayer.app.ui.screens.settings.SettingsViewModel
+import com.myplayer.app.ui.screens.settings.SpotifyLoginDialog
+import com.myplayer.app.ui.screens.settings.YouTubeLoginDialog
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val TV_MOOD_GENRES = listOf(
     "All", "Bollywood", "Punjabi", "Lo-Fi", "Chill", "Workout",
@@ -39,10 +50,71 @@ fun TvHotlistAndGenresTab(
     homeViewModel: HomeViewModel,
     onOpenNowPlaying: () -> Unit
 ) {
+    val scope = rememberCoroutineScope()
     val hotlistSongs by homeViewModel.hotlistSongs.collectAsStateWithLifecycle()
     val recommendations by homeViewModel.recommendations.collectAsStateWithLifecycle()
     val selectedCategory by homeViewModel.selectedCategory.collectAsStateWithLifecycle()
+    val selectedLanguages by homeViewModel.selectedLanguages.collectAsStateWithLifecycle()
+    val selectedGenres by homeViewModel.selectedGenres.collectAsStateWithLifecycle()
+    val selectedArtists by homeViewModel.selectedArtists.collectAsStateWithLifecycle()
     val currentSong by homeViewModel.currentSong.collectAsStateWithLifecycle()
+
+    var remoteMoods by remember { mutableStateOf<List<InnertubeApi.ExploreMoodGenre>>(emptyList()) }
+    var genreShelves by remember { mutableStateOf<List<InnertubeApi.ExploreGenreShelf>>(emptyList()) }
+    var loadingShelves by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        val fetched = runCatching { homeViewModel.innertubeApi.fetchMoodsAndGenres() }.getOrDefault(emptyList())
+        if (fetched.isNotEmpty()) {
+            remoteMoods = fetched
+        }
+    }
+
+    val genreOptions = remember(remoteMoods) {
+        val out = mutableListOf(InnertubeApi.ExploreMoodGenre(title = "All"))
+        val seen = hashSetOf("all")
+        remoteMoods.forEach { mood ->
+            if (seen.add(mood.title.trim().lowercase())) out.add(mood)
+        }
+        TV_MOOD_GENRES.forEach { fallback ->
+            if (seen.add(fallback.lowercase())) {
+                out.add(InnertubeApi.ExploreMoodGenre(title = fallback))
+            }
+        }
+        out
+    }
+
+    LaunchedEffect(selectedCategory, genreOptions, selectedLanguages, selectedGenres, selectedArtists) {
+        if (selectedCategory.equals("All", ignoreCase = true)) {
+            genreShelves = emptyList()
+            loadingShelves = false
+            return@LaunchedEffect
+        }
+        val match = genreOptions.firstOrNull { it.title.equals(selectedCategory, ignoreCase = true) }
+        val cached = homeViewModel.innertubeApi.getCachedGenreShelves(
+            genreTitle = selectedCategory,
+            preferredLanguages = selectedLanguages,
+            preferredGenres = selectedGenres,
+            preferredArtists = selectedArtists
+        )
+        if (!cached.isNullOrEmpty()) {
+            genreShelves = cached
+            loadingShelves = false
+        } else {
+            loadingShelves = true
+            genreShelves = runCatching {
+                homeViewModel.innertubeApi.fetchGenreOrMoodShelves(
+                    genreTitle = selectedCategory,
+                    browseId = match?.browseId?.takeIf { it.isNotBlank() },
+                    params = match?.params,
+                    preferredLanguages = selectedLanguages,
+                    preferredGenres = selectedGenres,
+                    preferredArtists = selectedArtists
+                )
+            }.getOrDefault(emptyList())
+            loadingShelves = false
+        }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -73,13 +145,60 @@ fun TvHotlistAndGenresTab(
                 }
             )
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(TV_MOOD_GENRES) { genre ->
+                items(genreOptions, key = { "${it.title}_${it.params}" }) { genre ->
                     TvActionChip(
-                        label = genre,
-                        selected = selectedCategory.equals(genre, ignoreCase = true),
+                        label = genre.title,
+                        selected = selectedCategory.equals(genre.title, ignoreCase = true),
                         accentColor = TvAccentPink,
-                        onClick = { homeViewModel.selectCategory(genre) }
+                        onClick = { homeViewModel.selectCategory(genre.title) }
                     )
+                }
+            }
+        }
+
+        if (!selectedCategory.equals("All", ignoreCase = true)) {
+            if (loadingShelves && genreShelves.isEmpty()) {
+                item {
+                    Text(
+                        "Loading $selectedCategory playlists & mixes...",
+                        color = Color.White.copy(alpha = 0.65f),
+                        fontSize = 14.sp
+                    )
+                }
+            }
+            items(genreShelves, key = { it.title }) { shelf ->
+                Column {
+                    TvSectionHeader(
+                        title = shelf.title,
+                        subtitle = shelf.subtitle.ifBlank { "$selectedCategory • YouTube Music" }
+                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        items(shelf.items.take(18), key = { "${shelf.title}_${it.title}_${it.browseId}_${it.videoId}" }) { shelfItem ->
+                            TvPosterCard(
+                                title = shelfItem.title,
+                                subtitle = shelfItem.subtitle.ifBlank { selectedCategory },
+                                artworkUrl = shelfItem.thumbnailUrl,
+                                badge = if (shelfItem.videoId != null) "TRACK" else "MIX",
+                                onClick = {
+                                    val directSong = shelfItem.toOnlineSongOrNull()
+                                    if (directSong != null) {
+                                        homeViewModel.playOnlineSongs(listOf(directSong), 0)
+                                        onOpenNowPlaying()
+                                    } else {
+                                        scope.launch {
+                                            val page = runCatching {
+                                                homeViewModel.innertubeApi.fetchCollectionSongs(shelfItem)
+                                            }.getOrNull()
+                                            if (page != null && page.songs.isNotEmpty()) {
+                                                homeViewModel.playOnlineSongs(page.songs, 0)
+                                                onOpenNowPlaying()
+                                            }
+                                        }
+                                    }
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -165,9 +284,135 @@ fun TvLibraryTab(
     val isYouTubeLoggedIn by settingsViewModel.isYouTubeLoggedIn.collectAsStateWithLifecycle()
     val youtubeUsername by settingsViewModel.youtubeUsername.collectAsStateWithLifecycle()
     val isYouTubeSyncing by settingsViewModel.isYouTubeSyncing.collectAsStateWithLifecycle()
+    val syncMessage by settingsViewModel.spotifySyncMessage.collectAsStateWithLifecycle()
 
-    var selectedSubTab by remember { mutableStateOf(0) } // 0=Playlists, 1=Favorites, 2=Offline, 3=Local, 4=History, 5=Sync & Replay
+    var selectedSubTab by remember { mutableStateOf(0) } // 0=Playlists, 1=Favorites, 2=Offline, 3=Local, 4=History, 5=Sync & Stats
+    var selectedPlaylistSource by remember { mutableStateOf("ALL") }
     var openedPlaylistId by remember { mutableStateOf<Long?>(null) }
+    var showCreateOrImportDialog by remember { mutableStateOf(false) }
+    var playlistDialogInput by remember { mutableStateOf("") }
+    var showYouTubeLoginDialog by remember { mutableStateOf(false) }
+    var youtubeDialogInitialTab by remember { mutableIntStateOf(0) }
+    var showSpotifyLoginDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(syncMessage) {
+        if (!syncMessage.isNullOrBlank()) {
+            delay(6000L)
+            settingsViewModel.clearSpotifySyncMessage()
+        }
+    }
+
+    if (showYouTubeLoginDialog) {
+        YouTubeLoginDialog(
+            youtubeManager = settingsViewModel.youtubeManager,
+            initialTab = youtubeDialogInitialTab,
+            onDismiss = { showYouTubeLoginDialog = false },
+            onLoginSuccess = { info ->
+                settingsViewModel.showStatusMessage(
+                    if (youtubeDialogInitialTab == 1) "Imported YouTube playlist: $info"
+                    else "YouTube Music connected ($info)! Syncing playlists..."
+                )
+                showYouTubeLoginDialog = false
+            }
+        )
+    }
+
+    if (showSpotifyLoginDialog) {
+        SpotifyLoginDialog(
+            spotifyManager = settingsViewModel.spotifyManager,
+            onDismiss = { showSpotifyLoginDialog = false },
+            onLoginSuccess = { info ->
+                settingsViewModel.showStatusMessage("Spotify connected ($info)! Syncing library...")
+                settingsViewModel.syncSpotify()
+                showSpotifyLoginDialog = false
+            }
+        )
+    }
+
+    if (showCreateOrImportDialog) {
+        val trimmedInput = playlistDialogInput.trim()
+        val isSpotifyInput = trimmedInput.contains("spotify.com") ||
+            trimmedInput.contains("spotify:playlist") ||
+            (trimmedInput.length == 22 && !trimmedInput.contains(" "))
+        val isYouTubeInput = trimmedInput.contains("youtube.com") ||
+            trimmedInput.contains("youtu.be") ||
+            trimmedInput.contains("list=") ||
+            trimmedInput.startsWith("PL") ||
+            trimmedInput.startsWith("VLPL") ||
+            trimmedInput.startsWith("OLAK5uy_")
+
+        AlertDialog(
+            onDismissRequest = {
+                showCreateOrImportDialog = false
+                playlistDialogInput = ""
+            },
+            containerColor = TvCardBg,
+            titleContentColor = Color.White,
+            textContentColor = Color.White,
+            title = {
+                Text(
+                    when {
+                        isYouTubeInput -> "Import YouTube Playlist"
+                        isSpotifyInput -> "Import Spotify Playlist"
+                        else -> "New / Import Playlist"
+                    },
+                    fontWeight = FontWeight.ExtraBold
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(
+                        value = playlistDialogInput,
+                        onValueChange = { playlistDialogInput = it },
+                        label = { Text("Playlist name, YouTube link, or Spotify link") },
+                        placeholder = { Text("e.g. Living Room Mix or https://music.youtube.com/playlist?list=...") },
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White,
+                            focusedBorderColor = TvAccentPurple,
+                            unfocusedBorderColor = Color.White.copy(alpha = 0.25f),
+                            focusedLabelColor = Color.White,
+                            unfocusedLabelColor = Color.White.copy(alpha = 0.65f)
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(
+                        "Paste any YouTube Music / Spotify playlist link to import, or enter a name to create a Normal playlist.",
+                        color = Color.White.copy(alpha = 0.68f),
+                        fontSize = 12.sp
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (trimmedInput.isNotBlank()) {
+                            when {
+                                isYouTubeInput -> libraryViewModel.importYouTubePlaylist(trimmedInput)
+                                isSpotifyInput -> libraryViewModel.importSpotifyPlaylist(trimmedInput)
+                                else -> libraryViewModel.createPlaylist(trimmedInput)
+                            }
+                            playlistDialogInput = ""
+                            showCreateOrImportDialog = false
+                        }
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = TvAccentGreen)
+                ) {
+                    Text(if (isYouTubeInput || isSpotifyInput) "Import" else "Create", fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showCreateOrImportDialog = false
+                        playlistDialogInput = ""
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = Color.White.copy(alpha = 0.7f))
+                ) { Text("Cancel") }
+            }
+        )
+    }
 
     val activePlaylist by playlistDetailViewModel.playlist.collectAsStateWithLifecycle()
     val activePlaylistSongs by playlistDetailViewModel.songs.collectAsStateWithLifecycle()
@@ -318,61 +563,153 @@ fun TvLibraryTab(
 
         when (selectedSubTab) {
             0 -> {
-                if (playlists.isEmpty()) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(
-                            "No playlists yet — import from Spotify/YouTube or sync your library.",
-                            color = Color.White.copy(alpha = 0.6f)
-                        )
+                val normalPlaylists = remember(playlists) { playlists.filter { it.source == PlaylistEntity.SOURCE_MANUAL } }
+                val youtubePlaylists = remember(playlists) { playlists.filter { it.source == PlaylistEntity.SOURCE_YOUTUBE } }
+                val spotifyPlaylists = remember(playlists) { playlists.filter { it.source == PlaylistEntity.SOURCE_SPOTIFY } }
+
+                val filterTabs = listOf(
+                    Triple("ALL", "All (${playlists.size})", TvAccentPurple),
+                    Triple(PlaylistEntity.SOURCE_MANUAL, "Normal (${normalPlaylists.size})", TvAccentBlue),
+                    Triple(PlaylistEntity.SOURCE_YOUTUBE, "YouTube (${youtubePlaylists.size})", Color(0xFFFF0033)),
+                    Triple(PlaylistEntity.SOURCE_SPOTIFY, "Spotify (${spotifyPlaylists.size})", Color(0xFF1DB954))
+                )
+                val groupedSections = remember(selectedPlaylistSource, normalPlaylists, youtubePlaylists, spotifyPlaylists) {
+                    when (selectedPlaylistSource) {
+                        PlaylistEntity.SOURCE_MANUAL -> listOf(Triple("NORMAL PLAYLISTS", PlaylistEntity.SOURCE_MANUAL, normalPlaylists))
+                        PlaylistEntity.SOURCE_YOUTUBE -> listOf(Triple("YOUTUBE PLAYLISTS", PlaylistEntity.SOURCE_YOUTUBE, youtubePlaylists))
+                        PlaylistEntity.SOURCE_SPOTIFY -> listOf(Triple("SPOTIFY PLAYLISTS", PlaylistEntity.SOURCE_SPOTIFY, spotifyPlaylists))
+                        else -> buildList {
+                            if (normalPlaylists.isNotEmpty()) add(Triple("NORMAL PLAYLISTS", PlaylistEntity.SOURCE_MANUAL, normalPlaylists))
+                            if (youtubePlaylists.isNotEmpty()) add(Triple("YOUTUBE PLAYLISTS", PlaylistEntity.SOURCE_YOUTUBE, youtubePlaylists))
+                            if (spotifyPlaylists.isNotEmpty()) add(Triple("SPOTIFY PLAYLISTS", PlaylistEntity.SOURCE_SPOTIFY, spotifyPlaylists))
+                        }
                     }
-                } else {
-                    LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        contentPadding = PaddingValues(bottom = 32.dp)
+                }
+
+                Column(modifier = Modifier.fillMaxSize()) {
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.padding(bottom = 14.dp)
                     ) {
-                        items(playlists) { pl ->
-                            val stats = playlistStats[pl.id]
-                            val sub = if (stats != null) {
-                                "${stats.totalCount} tracks • ${stats.downloadedCount} offline"
-                            } else {
-                                "Open playlist"
+                        item {
+                            TvActionChip(
+                                label = "New / Import Playlist",
+                                icon = Icons.Rounded.Add,
+                                selected = true,
+                                accentColor = TvAccentPurple,
+                                onClick = { showCreateOrImportDialog = true }
+                            )
+                        }
+                        items(filterTabs, key = { it.first }) { (key, label, accent) ->
+                            val icon = when (key) {
+                                PlaylistEntity.SOURCE_YOUTUBE -> Icons.Rounded.PlayCircle
+                                PlaylistEntity.SOURCE_SPOTIFY -> Icons.Rounded.GraphicEq
+                                PlaylistEntity.SOURCE_MANUAL -> Icons.Rounded.QueueMusic
+                                else -> Icons.Rounded.LibraryMusic
                             }
-                            TvFocusableSurface(
-                                onClick = {
-                                    playlistDetailViewModel.setPlaylistId(pl.id)
-                                    openedPlaylistId = pl.id
+                            TvActionChip(
+                                label = label,
+                                icon = icon,
+                                selected = selectedPlaylistSource == key,
+                                accentColor = accent,
+                                onClick = { selectedPlaylistSource = key }
+                            )
+                        }
+                    }
+
+                    val shownCount = groupedSections.sumOf { it.third.size }
+                    if (shownCount == 0) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(
+                                when (selectedPlaylistSource) {
+                                    PlaylistEntity.SOURCE_YOUTUBE -> "No YouTube playlists yet — sign in under Sync & Stats or press New / Import Playlist."
+                                    PlaylistEntity.SOURCE_SPOTIFY -> "No Spotify playlists yet — sign in under Sync & Stats or press New / Import Playlist."
+                                    PlaylistEntity.SOURCE_MANUAL -> "No normal playlists yet — press New / Import Playlist to create one."
+                                    else -> "No playlists yet — create one or import from Spotify/YouTube."
                                 },
-                                modifier = Modifier.fillMaxWidth(),
-                                focusedScale = 1.02f
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(48.dp)
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(TvAccentPurple.copy(alpha = 0.35f)),
-                                        contentAlignment = Alignment.Center
+                                color = Color.White.copy(alpha = 0.65f)
+                            )
+                        }
+                    } else {
+                        LazyColumn(
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            contentPadding = PaddingValues(bottom = 32.dp)
+                        ) {
+                            groupedSections.forEach { (sectionHeader, sectionSource, sectionItems) ->
+                                if (sectionItems.isEmpty()) return@forEach
+                                item(key = "tv_pl_hdr_$sectionSource") {
+                                    Text(
+                                        text = "$sectionHeader (${sectionItems.size})",
+                                        color = Color.White.copy(alpha = 0.65f),
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
+                                    )
+                                }
+                                items(sectionItems, key = { "tv_pl_${it.id}" }) { pl ->
+                                    val stats = playlistStats[pl.id]
+                                    val (srcIcon, srcTint, srcTag) = when (pl.source) {
+                                        PlaylistEntity.SOURCE_YOUTUBE -> Triple(Icons.Rounded.PlayCircle, Color(0xFFFF0033), "YouTube")
+                                        PlaylistEntity.SOURCE_SPOTIFY -> Triple(Icons.Rounded.GraphicEq, Color(0xFF1DB954), "Spotify")
+                                        else -> Triple(Icons.Rounded.QueueMusic, TvAccentPurple, "Normal")
+                                    }
+                                    val sub = if (stats != null) {
+                                        "$srcTag • ${stats.totalCount} tracks • ${stats.downloadedCount} offline"
+                                    } else {
+                                        "$srcTag • Open playlist"
+                                    }
+                                    TvFocusableSurface(
+                                        onClick = {
+                                            playlistDetailViewModel.setPlaylistId(pl.id)
+                                            openedPlaylistId = pl.id
+                                        },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        focusedScale = 1.02f
                                     ) {
-                                        Icon(Icons.Rounded.QueueMusic, contentDescription = null, tint = Color.White)
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(16.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(48.dp)
+                                                    .clip(RoundedCornerShape(12.dp))
+                                                    .background(srcTint.copy(alpha = 0.22f)),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(srcIcon, contentDescription = null, tint = srcTint)
+                                            }
+                                            Spacer(Modifier.width(14.dp))
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    pl.name,
+                                                    color = Color.White,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 16.sp,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                                Text(sub, color = Color.White.copy(alpha = 0.65f), fontSize = 13.sp)
+                                            }
+                                            Box(
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(50))
+                                                    .background(srcTint.copy(alpha = 0.20f))
+                                                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                                            ) {
+                                                Text(
+                                                    text = srcTag,
+                                                    color = Color.White,
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                            }
+                                            Spacer(Modifier.width(8.dp))
+                                            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Color.White.copy(alpha = 0.7f))
+                                        }
                                     }
-                                    Spacer(Modifier.width(14.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            pl.name,
-                                            color = Color.White,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 16.sp,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(sub, color = Color.White.copy(alpha = 0.65f), fontSize = 13.sp)
-                                    }
-                                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Color.White.copy(alpha = 0.7f))
                                 }
                             }
                         }
@@ -475,8 +812,37 @@ fun TvLibraryTab(
                     item {
                         TvSectionHeader(
                             title = "Cloud Sync & Listening Stats",
-                            subtitle = "Sync playlists from YouTube & Spotify directly to your TV"
+                            subtitle = "Sync playlists from YouTube Music & Spotify directly to your TV"
                         )
+                    }
+                    if (!syncMessage.isNullOrBlank()) {
+                        item {
+                            val sanitizedSync = formatTvStatusMessage(syncMessage.orEmpty(), "Sync failed. Please try again.")
+                            val isSyncErr = sanitizedSync.contains("failed", ignoreCase = true) ||
+                                sanitizedSync.contains("error", ignoreCase = true)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(if (isSyncErr) TvAccentAmber.copy(alpha = 0.22f) else TvAccentGreen.copy(alpha = 0.22f))
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = sanitizedSync,
+                                    color = Color.White,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                TvActionChip(
+                                    label = "Dismiss",
+                                    onClick = { settingsViewModel.clearSpotifySyncMessage() }
+                                )
+                            }
+                        }
                     }
                     item {
                         Row(
@@ -491,7 +857,14 @@ fun TvLibraryTab(
                     }
                     item {
                         TvFocusableSurface(
-                            onClick = { settingsViewModel.syncYouTube() },
+                            onClick = {
+                                if (isYouTubeLoggedIn) {
+                                    settingsViewModel.syncYouTube()
+                                } else {
+                                    youtubeDialogInitialTab = 0
+                                    showYouTubeLoginDialog = true
+                                }
+                            },
                             modifier = Modifier.fillMaxWidth(),
                             focusedScale = 1.02f
                         ) {
@@ -509,14 +882,18 @@ fun TvLibraryTab(
                                         text = if (isYouTubeLoggedIn) {
                                             "Connected as ${youtubeUsername ?: "YouTube User"} • Click to Sync Playlists"
                                         } else {
-                                            "Not logged in on TV yet — press to refresh or import via Phone Backup"
+                                            "Not signed in on TV — press to Sign In or Paste Cookie / URL"
                                         },
                                         color = Color.White.copy(alpha = 0.68f),
                                         fontSize = 13.sp
                                     )
                                 }
                                 Text(
-                                    if (isYouTubeSyncing) "Syncing..." else "Sync Now",
+                                    text = when {
+                                        isYouTubeSyncing -> "Syncing..."
+                                        isYouTubeLoggedIn -> "Sync Now"
+                                        else -> "Sign In"
+                                    },
                                     color = TvAccentGreen,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -525,7 +902,13 @@ fun TvLibraryTab(
                     }
                     item {
                         TvFocusableSurface(
-                            onClick = { settingsViewModel.syncSpotify() },
+                            onClick = {
+                                if (isSpotifyLoggedIn) {
+                                    settingsViewModel.syncSpotify()
+                                } else {
+                                    showSpotifyLoginDialog = true
+                                }
+                            },
                             modifier = Modifier.fillMaxWidth(),
                             focusedScale = 1.02f
                         ) {
@@ -543,17 +926,68 @@ fun TvLibraryTab(
                                         text = if (isSpotifyLoggedIn) {
                                             "Connected as ${spotifyUsername ?: "Spotify User"} • Click to Sync Library"
                                         } else {
-                                            "Not logged in on TV yet — press to refresh or restore Phone Backup"
+                                            "Not signed in on TV — press to Sign In or Paste Cookie"
                                         },
                                         color = Color.White.copy(alpha = 0.68f),
                                         fontSize = 13.sp
                                     )
                                 }
                                 Text(
-                                    if (isSpotifySyncing) "Syncing..." else "Sync Now",
+                                    text = when {
+                                        isSpotifySyncing -> "Syncing..."
+                                        isSpotifyLoggedIn -> "Sync Now"
+                                        else -> "Sign In"
+                                    },
                                     color = TvAccentGreen,
                                     fontWeight = FontWeight.Bold
                                 )
+                            }
+                        }
+                    }
+                    item {
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            item {
+                                TvActionChip(
+                                    label = "Import Playlist URL",
+                                    icon = Icons.Rounded.PlaylistAdd,
+                                    accentColor = TvAccentPurple,
+                                    onClick = { showCreateOrImportDialog = true }
+                                )
+                            }
+                            if (!isYouTubeLoggedIn) {
+                                item {
+                                    TvActionChip(
+                                        label = "Sign In to YouTube Music",
+                                        icon = Icons.Rounded.PlayCircle,
+                                        accentColor = Color(0xFFFF0033),
+                                        onClick = {
+                                            youtubeDialogInitialTab = 0
+                                            showYouTubeLoginDialog = true
+                                        }
+                                    )
+                                }
+                            } else {
+                                item {
+                                    TvActionChip(
+                                        label = "Import YTM Link",
+                                        icon = Icons.Rounded.Link,
+                                        accentColor = Color(0xFFFF0033),
+                                        onClick = {
+                                            youtubeDialogInitialTab = 1
+                                            showYouTubeLoginDialog = true
+                                        }
+                                    )
+                                }
+                            }
+                            if (!isSpotifyLoggedIn) {
+                                item {
+                                    TvActionChip(
+                                        label = "Sign In to Spotify",
+                                        icon = Icons.Rounded.GraphicEq,
+                                        accentColor = Color(0xFF1DB954),
+                                        onClick = { showSpotifyLoginDialog = true }
+                                    )
+                                }
                             }
                         }
                     }

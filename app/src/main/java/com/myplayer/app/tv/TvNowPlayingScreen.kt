@@ -11,22 +11,30 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
+import com.myplayer.app.data.local.entity.PlaylistEntity
 import com.myplayer.app.data.lyrics.LyricsScript
+import com.myplayer.app.data.repository.PlayableSong
 import com.myplayer.app.ui.common.AlbumArtImage
 import com.myplayer.app.ui.opentune.OpenTuneUiPrefs
+import com.myplayer.app.ui.screens.library.LibraryViewModel
 import com.myplayer.app.ui.screens.main.MainViewModel
 import com.myplayer.app.ui.screens.nowplaying.LyricsMetadata
 import com.myplayer.app.ui.screens.nowplaying.LyricsUiState
@@ -37,7 +45,8 @@ import com.myplayer.app.ui.screens.nowplaying.SignalPathInspectorDialog
 fun TvNowPlayingScreen(
     mainViewModel: MainViewModel,
     lyricsViewModel: LyricsViewModel,
-    tvExtrasViewModel: TvExtrasViewModel
+    tvExtrasViewModel: TvExtrasViewModel,
+    libraryViewModel: LibraryViewModel = hiltViewModel()
 ) {
     val currentSong by mainViewModel.currentSong.collectAsStateWithLifecycle()
     val currentOnlineSong by mainViewModel.currentOnlineSong.collectAsStateWithLifecycle()
@@ -52,6 +61,9 @@ fun TvNowPlayingScreen(
     val playbackQueue by mainViewModel.playbackQueue.collectAsStateWithLifecycle()
     val isCurrentDownloaded by mainViewModel.isCurrentSongDownloaded.collectAsStateWithLifecycle()
     val isCurrentDownloading by mainViewModel.isCurrentSongDownloading.collectAsStateWithLifecycle()
+    val playbackError by mainViewModel.playbackError.collectAsStateWithLifecycle()
+    val downloadError by mainViewModel.downloadError.collectAsStateWithLifecycle()
+    val playlists by libraryViewModel.playlists.collectAsStateWithLifecycle()
 
     val lyricsState by lyricsViewModel.lyricsState.collectAsStateWithLifecycle()
     val scriptMode by lyricsViewModel.scriptMode.collectAsStateWithLifecycle()
@@ -61,6 +73,10 @@ fun TvNowPlayingScreen(
 
     var rightPaneTab by remember { mutableStateOf(0) } // 0 = Karaoke Lyrics, 1 = Up Next Queue
     var showSignalPath by remember { mutableStateOf(false) }
+    var showAddToPlaylistDialog by remember { mutableStateOf(false) }
+    var playlistAddedBanner by remember { mutableStateOf<String?>(null) }
+    val speedOptions = remember { listOf(0.75f, 1.0f, 1.25f, 1.5f, 2.0f) }
+    var playbackSpeed by remember { mutableFloatStateOf(mainViewModel.musicController.getPlaybackSpeed()) }
 
     val displayTitle = currentSong?.title ?: currentOnlineSong?.title ?: "No Track Playing"
     val displayArtist = currentSong?.artist ?: currentOnlineSong?.artist ?: "Pick any song from Home, Hotlist, or Search"
@@ -92,6 +108,101 @@ fun TvNowPlayingScreen(
             usbStatus = usbStatus,
             onDismiss = { showSignalPath = false }
         )
+    }
+
+    if (showAddToPlaylistDialog) {
+        val currentPlayable: PlayableSong? = currentSong?.let { PlayableSong.Local(it) }
+            ?: currentOnlineSong?.let {
+                PlayableSong.Online(
+                    id = it.videoId,
+                    title = it.title,
+                    artist = it.artist,
+                    durationMs = it.durationMs,
+                    thumbnailUrl = it.thumbnailUrl
+                )
+            }
+        val orderedPlaylists = remember(playlists) {
+            playlists.sortedWith(
+                compareBy<PlaylistEntity> {
+                    when (it.source) {
+                        PlaylistEntity.SOURCE_MANUAL -> 0
+                        PlaylistEntity.SOURCE_YOUTUBE -> 1
+                        PlaylistEntity.SOURCE_SPOTIFY -> 2
+                        else -> 3
+                    }
+                }.thenByDescending { it.createdAt }
+            )
+        }
+        AlertDialog(
+            onDismissRequest = { showAddToPlaylistDialog = false },
+            containerColor = TvCardBg,
+            titleContentColor = Color.White,
+            textContentColor = Color.White,
+            title = { Text("Add to Playlist", fontWeight = FontWeight.ExtraBold) },
+            text = {
+                if (currentPlayable == null) {
+                    Text("Start playing a track first.", color = Color.White.copy(alpha = 0.72f))
+                } else if (orderedPlaylists.isEmpty()) {
+                    Text("No playlists yet. Create one in Library first.", color = Color.White.copy(alpha = 0.72f))
+                } else {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.heightIn(max = 340.dp)
+                    ) {
+                        items(orderedPlaylists, key = { it.id }) { pl ->
+                            val (srcIcon, srcTint, srcLabel) = when (pl.source) {
+                                PlaylistEntity.SOURCE_YOUTUBE -> Triple(Icons.Rounded.PlayCircle, Color(0xFFFF0033), "YouTube Playlist")
+                                PlaylistEntity.SOURCE_SPOTIFY -> Triple(Icons.Rounded.GraphicEq, Color(0xFF1DB954), "Spotify Playlist")
+                                else -> Triple(Icons.Rounded.QueueMusic, TvAccentPurple, "Normal Playlist")
+                            }
+                            TvFocusableSurface(
+                                onClick = {
+                                    libraryViewModel.addSongToPlaylist(pl.id, currentPlayable)
+                                    playlistAddedBanner = "Added to '${pl.name}'"
+                                    showAddToPlaylistDialog = false
+                                },
+                                shape = RoundedCornerShape(12.dp),
+                                focusedScale = 1.02f
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(srcIcon, contentDescription = null, tint = srcTint, modifier = Modifier.size(22.dp))
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = pl.name,
+                                            color = Color.White,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 15.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(srcLabel, color = Color.White.copy(alpha = 0.65f), fontSize = 12.sp)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { showAddToPlaylistDialog = false },
+                    colors = ButtonDefaults.textButtonColors(contentColor = Color.White)
+                ) { Text("Close", fontWeight = FontWeight.Bold) }
+            }
+        )
+    }
+
+    LaunchedEffect(playlistAddedBanner) {
+        if (playlistAddedBanner != null) {
+            kotlinx.coroutines.delay(3500L)
+            playlistAddedBanner = null
+        }
     }
 
     Row(
@@ -174,32 +285,92 @@ fun TvNowPlayingScreen(
                 }
             }
 
-            // Progress Bar (D-Pad friendly visual bar; seek via -10s / +10s buttons or hardware remote)
-            Column(modifier = Modifier.fillMaxWidth()) {
-                val safeDur = durationMs.coerceAtLeast(1L)
-                val fraction = (positionMs.toFloat() / safeDur.toFloat()).coerceIn(0f, 1f)
-                Box(
+            val statusBanner = playbackError?.let { formatTvStatusMessage(it, "Playback error. Please try again.") }
+                ?: downloadError?.let { formatTvStatusMessage(it, "Download notice.") }
+                ?: playlistAddedBanner
+            if (!statusBanner.isNullOrBlank()) {
+                val isErr = playbackError != null ||
+                    statusBanner.contains("failed", ignoreCase = true) ||
+                    statusBanner.contains("error", ignoreCase = true)
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(Color.White.copy(alpha = 0.16f))
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(if (isErr) TvAccentAmber.copy(alpha = 0.22f) else TvAccentGreen.copy(alpha = 0.22f))
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(fraction)
-                            .fillMaxHeight()
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(TvAccentPurple)
+                    Icon(
+                        imageVector = if (isErr) Icons.Rounded.Warning else Icons.Rounded.CheckCircle,
+                        contentDescription = null,
+                        tint = if (isErr) TvAccentAmber else TvAccentGreen,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = statusBanner,
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
-                Spacer(Modifier.height(6.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+            }
+
+            // Progress Bar (D-Pad focusable: Left/Right scrubs -10s/+10s with visual focus ring)
+            TvFocusableSurface(
+                onClick = { mainViewModel.playPause() },
+                onDpadLeft = { mainViewModel.seekTo((positionMs - 10_000L).coerceAtLeast(0L)) },
+                onDpadRight = {
+                    val safeDur = durationMs.coerceAtLeast(10_000L)
+                    mainViewModel.seekTo((positionMs + 10_000L).coerceAtMost(safeDur))
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                focusedScale = 1.02f,
+                containerColor = Color.Transparent,
+                focusedContainerColor = Color.White.copy(alpha = 0.08f)
+            ) { barFocused ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
                 ) {
-                    Text(formatTvTime(positionMs), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
-                    Text(formatTvTime(durationMs), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+                    val safeDur = durationMs.coerceAtLeast(1L)
+                    val fraction = (positionMs.toFloat() / safeDur.toFloat()).coerceIn(0f, 1f)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(if (barFocused) 10.dp else 8.dp)
+                            .clip(RoundedCornerShape(5.dp))
+                            .background(Color.White.copy(alpha = 0.16f))
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(fraction)
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(5.dp))
+                                .background(if (barFocused) Color.White else TvAccentPurple)
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(formatTvTime(positionMs), color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp)
+                        if (barFocused) {
+                            Text(
+                                "◀ -10s  •  +10s ▶",
+                                color = Color.White,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        Text(formatTvTime(durationMs), color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp)
+                    }
                 }
             }
 
@@ -319,6 +490,38 @@ fun TvNowPlayingScreen(
                         onClick = { mainViewModel.exportCurrentSongAsFile("m4a") }
                     )
                 }
+                item {
+                    val speedLabel = if (playbackSpeed == 1.0f) "1.0x" else "${playbackSpeed}x"
+                    TvActionChip(
+                        label = "Speed: $speedLabel",
+                        icon = Icons.Rounded.Speed,
+                        selected = playbackSpeed != 1.0f,
+                        accentColor = TvAccentAmber,
+                        onClick = {
+                            val idx = speedOptions.indexOfFirst { kotlin.math.abs(it - playbackSpeed) < 0.05f }
+                            val next = speedOptions[(idx + 1) % speedOptions.size]
+                            playbackSpeed = next
+                            mainViewModel.musicController.setPlaybackSpeed(next)
+                        }
+                    )
+                }
+                item {
+                    TvActionChip(
+                        label = "Add to Playlist",
+                        icon = Icons.Rounded.PlaylistAdd,
+                        accentColor = TvAccentPurple,
+                        onClick = { showAddToPlaylistDialog = true }
+                    )
+                }
+                item {
+                    TvActionChip(
+                        label = if (audioState.crossfadeEnabled) "Crossfade ${audioState.crossfadeSeconds}s" else "Crossfade Off",
+                        icon = Icons.Rounded.SwapHoriz,
+                        selected = audioState.crossfadeEnabled,
+                        accentColor = TvAccentPink,
+                        onClick = { tvExtrasViewModel.setCrossfade(!audioState.crossfadeEnabled) }
+                    )
+                }
             }
         }
 
@@ -386,19 +589,24 @@ fun TvNowPlayingScreen(
                     }
                     is LyricsUiState.Found -> {
                         val listState = rememberLazyListState()
+                        var lyricListFocused by remember { mutableStateOf(false) }
                         val synced = st.syncedLines
                         if (synced.isNotEmpty()) {
                             val activeIdx = remember(positionMs, synced) {
                                 synced.indexOfLast { it.first <= positionMs }.coerceAtLeast(0)
                             }
-                            LaunchedEffect(activeIdx) {
-                                listState.animateScrollToItem((activeIdx - 2).coerceAtLeast(0))
+                            LaunchedEffect(activeIdx, lyricListFocused) {
+                                if (!lyricListFocused) {
+                                    listState.animateScrollToItem((activeIdx - 2).coerceAtLeast(0))
+                                }
                             }
                             LazyColumn(
                                 state = listState,
                                 verticalArrangement = Arrangement.spacedBy(14.dp),
                                 contentPadding = PaddingValues(vertical = 12.dp),
-                                modifier = Modifier.fillMaxSize()
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .onFocusChanged { lyricListFocused = it.hasFocus }
                             ) {
                                 itemsIndexed(synced) { idx, (timeMs, line) ->
                                     val isCurrent = idx == activeIdx

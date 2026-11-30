@@ -5,7 +5,7 @@
    - Focus-zoom cards (1.05x–1.12x) + crisp white focus rings, zero touch-only sliders (D-Pad Left/Right steppers + hardware remote media keys).
    - **Global Hardware TV Remote Keys (`TvMainActivity.kt`)**: Play/Pause, Next, Previous, Fast-Forward (+10s), Rewind (-10s) har screen par direct kaam karte hain.
    - **TV Voice Search (`MEDIA_PLAY_FROM_SEARCH`)**: Google Assistant / TV mic se direct song search.
-2. **Home & OpenTune Discovery**:
+2. **Home & MyPlayer Discovery**:
    - Time-of-day **Daylist Hero Banner**, **Mood & Genre Explorer** (14 moods/genres), **AI Recommended / Quick Picks**, **World Trending Top 50 Hotlist**, and **Favorites / Offline Library**.
 3. **Search + Shazam Song Recognition**:
    - D-Pad search, Recent Searches, Played History, 1-click Save Offline & Export MP3, plus **Shazam Song Recognition** (`ShazamRecognizer`) via TV/remote mic.

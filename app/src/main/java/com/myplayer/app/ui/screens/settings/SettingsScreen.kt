@@ -214,7 +214,7 @@ private val SETTINGS_CATEGORY_LIST = listOf(
     SettingsCategoryMeta(
         key = "player",
         title = "Player & Navigation",
-        summary = "6 signature player styles, OpenTune vs Classic MiniPlayer and dock bar",
+        summary = "6 signature player styles, MyPlayer Glass vs Classic MiniPlayer and dock bar",
         icon = Icons.Filled.Album
     ),
     SettingsCategoryMeta(
@@ -1362,20 +1362,20 @@ fun SettingsScreen(
             groupTitle = "MiniPlayer design",
             title = "MiniPlayer Style",
             summary = if (OpenTuneUiPrefs.useOpenTuneMiniPlayer) {
-                "OpenTune Sleek Glass MiniPlayer (Circular progress ring around Play)"
+                "MyPlayer Sleek Glass MiniPlayer (Circular progress ring around Play)"
             } else {
                 "MyPlayer Classic Protruding Purple-Magenta MiniPlayer"
             },
             render = {
                 OpenTuneSettingRow(
                     title = "MiniPlayer Style",
-                    summary = "Choose between OpenTune's glass pill miniplayer or MyPlayer's protruding card",
+                    summary = "Choose between MyPlayer's glass pill miniplayer or classic protruding card",
                     icon = Icons.Filled.Album,
                     below = {
                         OpenTunePillSegmented(
                             options = listOf(true, false),
                             selected = OpenTuneUiPrefs.useOpenTuneMiniPlayer,
-                            label = { isOpenTune -> if (isOpenTune) "OpenTune Glass" else "MyPlayer Classic" },
+                            label = { isGlass -> if (isGlass) "MyPlayer Glass" else "MyPlayer Classic" },
                             onSelect = { isOpenTune ->
                                 OpenTuneUiPrefs.useOpenTuneMiniPlayer = isOpenTune
                                 OpenTuneUiPrefs.save(context)
@@ -2221,7 +2221,7 @@ fun SettingsScreen(
 
                     item(key = "footer_text") {
                         Text(
-                            text = "MyPlayer v${BuildConfig.VERSION_NAME} • OpenTune UI Edition • Powered by FlexFly Company Pvt Ltd",
+                            text = "MyPlayer v${BuildConfig.VERSION_NAME} • Powered by FlexFly Company Pvt Ltd",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 28.dp, vertical = 20.dp)

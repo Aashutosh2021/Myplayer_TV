@@ -47,24 +47,24 @@ object WhatsNewRepository {
 
     fun getCurrentFeatures(): List<WhatsNewFeature> = listOf(
         WhatsNewFeature(
-            icon = Icons.Filled.Explore,
-            title = "Explore Moods & Genres + Personalized Taste Mix",
-            description = "Browse multi-section Mood & Genre carousels blended 50/50 with your music taste and Bollywood/Indian mixes, with dedicated covers and zero duplicate song thumbnails."
+            icon = Icons.Filled.Tv,
+            title = "10-Foot TV UI, D-Pad & Media Controls Upgrade",
+            description = "Smoother D-Pad timeline scrubbing, refined focus rings, Playback Speed & Crossfade controls, and full Explore Moods & Genres browsing on TV."
         ),
         WhatsNewFeature(
-            icon = Icons.Filled.GraphicEq,
-            title = "Direct Manual Skips & Crossfade Stability Fix",
-            description = "Crossfade now runs strictly on automatic end-of-track transitions so manual Next/Previous skips and song taps switch instantly without double-skipping."
+            icon = Icons.Filled.QueueMusic,
+            title = "Separated Normal, YouTube & Spotify Playlists",
+            description = "Custom playlists remain cleanly separated from YouTube Music and Spotify playlists, with music-only YouTube playlist filtering."
         ),
         WhatsNewFeature(
-            icon = Icons.Filled.Lyrics,
-            title = "Offline Artwork & Synced Lyrics Fix",
-            description = "Offline downloads and MP3/M4A exports reliably save album posters and .lrc lyrics—including custom SAF folders—and backfill older downloads."
+            icon = Icons.Filled.Headphones,
+            title = "Audio Focus, Screen-Off & Stream Renewal",
+            description = "Synced playback engine reliability fixes with automatic stream URL renewal and improved audio focus handling for uninterrupted TV listening."
         ),
         WhatsNewFeature(
-            icon = Icons.Filled.Speed,
-            title = "Lighter APK & Cleaner Release Errors",
-            description = "Trimmed unused code and assets to slim down the app (~18.2 MB release APK) and replaced developer trace text with clear user-friendly messages."
+            icon = Icons.Filled.NotificationsActive,
+            title = "TV Push Notifications & Polling Fix",
+            description = "Wired ordered announcement alerts and popups directly into TV MainScreen with throttled polling to prevent HTTP 429 rate-limit errors."
         )
     )
 }

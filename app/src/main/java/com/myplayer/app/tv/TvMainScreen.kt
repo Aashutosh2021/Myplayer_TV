@@ -83,6 +83,10 @@ fun TvMainScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
+    com.myplayer.app.ui.myplayer.MyPlayerAudioLabEngineSync(
+        com.myplayer.app.ui.myplayer.rememberMyPlayerUiStateHolder()
+    )
+
     val currentSong by mainViewModel.currentSong.collectAsStateWithLifecycle()
     val currentOnlineSong by mainViewModel.currentOnlineSong.collectAsStateWithLifecycle()
     val isPlaying by mainViewModel.isPlaying.collectAsStateWithLifecycle()

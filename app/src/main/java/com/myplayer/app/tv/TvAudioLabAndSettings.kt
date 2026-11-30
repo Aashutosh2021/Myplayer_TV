@@ -67,6 +67,7 @@ fun TvAudioLabAndSettingsTab(
     val clarityList = ClarityOutputPreset.entries
     val loudnessList = LoudnessMode.entries
     val spatialList = SpatialMode.entries
+    val myplayerState = com.myplayer.app.ui.myplayer.rememberMyPlayerUiStateHolder()
 
     Column(modifier = Modifier.fillMaxSize()) {
         LazyRow(
@@ -217,6 +218,58 @@ fun TvAudioLabAndSettingsTab(
                                 tvExtrasViewModel.setSpatialMode(next)
                             }
                         )
+                    }
+                    item {
+                        TvToggleCard(
+                            title = "Studio Reverb",
+                            subtitle = if (myplayerState.reverbEnabled) {
+                                "Active preset: ${myplayerState.reverbPreset}"
+                            } else {
+                                "Add acoustic room & hall ambience to TV playback"
+                            },
+                            checked = myplayerState.reverbEnabled,
+                            icon = Icons.Rounded.GraphicEq,
+                            onToggle = {
+                                myplayerState.reverbEnabled = !myplayerState.reverbEnabled
+                                com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.syncFromUiState(myplayerState)
+                                myplayerState.saveAudioLabToPrefs()
+                            }
+                        )
+                    }
+                    if (myplayerState.reverbEnabled) {
+                        item {
+                            val reverbPresets = com.myplayer.app.ui.myplayer.MyPlayerReverbPreset.entries
+                            val currentPreset = reverbPresets.firstOrNull {
+                                it.label.equals(myplayerState.reverbPreset, ignoreCase = true)
+                            } ?: com.myplayer.app.ui.myplayer.MyPlayerReverbPreset.ROOM
+                            val idx = reverbPresets.indexOf(currentPreset).coerceAtLeast(0)
+                            val applyPreset: (com.myplayer.app.ui.myplayer.MyPlayerReverbPreset) -> Unit = { preset ->
+                                myplayerState.reverbPreset = preset.label
+                                myplayerState.reverbMix = preset.mix
+                                myplayerState.reverbRoomSize = preset.roomSize
+                                myplayerState.reverbDamping = preset.damping
+                                myplayerState.reverbWet = preset.wet
+                                com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.reverbDry = preset.dry
+                                com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.reverbWidth = preset.width
+                                com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.reverbPreDelayMs = preset.preDelayMs
+                                com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.reverbLowCutHz = preset.lowCutHz
+                                com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.saveFineTune(context)
+                                com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.syncFromUiState(myplayerState)
+                                myplayerState.saveAudioLabToPrefs()
+                            }
+                            TvStepperCard(
+                                title = "Reverb Preset",
+                                subtitle = "Use D-Pad Left / Right to switch acoustic space",
+                                valueText = currentPreset.label,
+                                icon = Icons.Rounded.Tune,
+                                onPrevious = {
+                                    applyPreset(reverbPresets[(idx - 1 + reverbPresets.size) % reverbPresets.size])
+                                },
+                                onNext = {
+                                    applyPreset(reverbPresets[(idx + 1) % reverbPresets.size])
+                                }
+                            )
+                        }
                     }
                     item {
                         val idx = loudnessList.indexOf(audioState.loudnessMode).coerceAtLeast(0)

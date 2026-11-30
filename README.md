@@ -1,38 +1,43 @@
-# 🎵 MyPlayer (Android)
+# 📺 MyPlayer TV (Android TV / Google TV / Fire TV)
 
 <div align="center">
 
-![Platform](https://img.shields.io/badge/Platform-Android%20(API%2028--36)-3DDC84?style=for-the-badge&logo=android&logoColor=white)
-![Version](https://img.shields.io/badge/Version-v6.9%20Stable-D2F83A?style=for-the-badge&labelColor=1A2216&logoColor=black)
+![Platform](https://img.shields.io/badge/Platform-Android%20TV%20(API%2028--36)-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![Version](https://img.shields.io/badge/Version-v7.0%20Stable-D2F83A?style=for-the-badge&labelColor=1A2216&logoColor=black)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0+-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
-![UI](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)
+![UI](https://img.shields.io/badge/UI-Jetpack%20Compose%20TV-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)
 ![Architecture](https://img.shields.io/badge/Architecture-Clean%20%2B%20MVVM%20%2B%20UDF-FF6F00?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
 
 <p align="center">
-  <b>A state-of-the-art, high-performance Android music player crafted with Jetpack Compose, AndroidX Media3, and custom C++ DSP audio processing. Designed for locked 120 FPS fluid navigation, instant YouTube Music streaming, Studio Master acoustic enhancements, Apple-grade AutoMix crossfade, 6 dynamic Now Playing styles, offline synchronized lyrics & artwork, DualBud playback, and multi-device SyncPlay.</b>
+  <b>10-foot Android TV, Google TV, and Fire TV edition of MyPlayer — built with Jetpack Compose, AndroidX Media3, and custom C++ DSP processing. Designed for effortless D-Pad & hardware remote navigation, split-screen Now Playing with synced karaoke lyrics, YouTube Music & Spotify library sync, LAN Wi-Fi QR phone remote, AutoEq, and SyncPlay.</b>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Aashutosh2021/MyPlayer_Android/releases/latest">
-    <img src="https://img.shields.io/badge/Download-Latest%20APK%20(v6.9)-D2F83A?style=for-the-badge&labelColor=12160E&logo=android&logoColor=white" alt="Download Latest Release" />
+  <a href="https://github.com/Aashutosh2021/MyPlayer_Android">
+    <img src="https://img.shields.io/badge/Android%20Mobile-MyPlayer%20v7.0-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="MyPlayer for Android" />
   </a>
   <a href="https://github.com/Aashutosh2021/Myplayer_Windows">
-    <img src="https://img.shields.io/badge/Windows%20Desktop-MyPlayer%20v6.6-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="MyPlayer for Windows" />
+    <img src="https://img.shields.io/badge/Windows%20Desktop-MyPlayer%20v7.0-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="MyPlayer for Windows" />
   </a>
-</p>
-
-<p align="center">
-  Looking for desktop? Check out <a href="https://github.com/Aashutosh2021/Myplayer_Windows"><b>MyPlayer for Windows</b></a> (<a href="https://github.com/Aashutosh2021/Myplayer_Windows/releases/latest">Latest Windows Release</a>).
 </p>
 
 </div>
 
 ---
 
-## 🌟 What's New in v6.9
+## 🌟 What's New in v7.0 (Android TV)
 
-- **🎨 Explore Moods & Genres Library + 50% User Taste Mix**: Added OpenTune-style Mood & Genre detail carousels and full playlist subscreens, fetched dedicated mood/genre cover art (fixing duplicate trending song posters on Explore tiles), and blended personalized User Taste + Bollywood/Indian shelves 50/50 with global YouTube Music playlists.
+- **🎮 10-Foot D-Pad, Timeline Scrubbing & Playback Controls**: Improved D-Pad timeline scrubbing, focus-ring visual polish, Playback Speed & DJ Crossfade controls, and full Moods & Genres discovery browsing on TV.
+- **🗂️ Separated Normal, YouTube & Spotify Playlists + Music-Only Filter**: Room v7 (`MIGRATION_6_7`) separates manual playlists from synced YouTube Music and Spotify playlists while filtering out non-music YouTube video playlists.
+- **🔊 Audio Focus, Screen-Off & Stream Renewal**: Synced audio focus handling and expiring YouTube stream URL renewal fixes from Android Mobile for uninterrupted living-room playback.
+- **🔔 TV Push Notifications & Polling Fix**: Wired `MyPlayerRemoteNotificationManager` polling, ordered Firestore `:runQuery`, and in-app notification popups directly into `TvMainScreen` with 429 rate-limit protection.
+
+> For detailed TV features, ADB sideloading, and remote key mappings, see [TV_BUILD_GUIDE.md](TV_BUILD_GUIDE.md).
+
+### Previous v6.9 Highlights (Retained)
+
+- **🎨 Explore Moods & Genres Library + 50% User Taste Mix**: Added MyPlayer Mood & Genre detail carousels and full playlist subscreens, fetched dedicated mood/genre cover art (fixing duplicate trending song posters on Explore tiles), and blended personalized User Taste + Bollywood/Indian shelves 50/50 with global YouTube Music playlists.
 - **🔀 Automatic-Only Crossfade & Skip Stability Fixes**: Restricted dual-deck crossfade strictly to automatic end-of-track transitions so manual Next/Previous skips and song taps switch immediately without overlap; fixed duplicate `SkipToNextRequested` triggers, ignored premature `STATE_ENDED` during crossfade, and scoped single-item repeat interception.
 - **🖼️ Offline Artwork & Synced `.LRC` Lyrics Fixes**: Saved local `filesDir/artwork/<id>.jpg` posters and `filesDir/lyrics/<id>.lrc` + companion `.lrc` files for both downloads and MP3/M4A exports, added SAF custom-folder & Unicode `.lrc` lookup, backfilled missing artwork/lyrics for existing downloads, and fixed offline poster resolution across queue playback.
 - **🛡️ Clean Release Error Messages & Smaller APK**: Stripped native C++ developer logs and internal exception details from release UI errors, and removed unused code/assets/dependencies plus `x86_64` ABI bloat to slim the release APK down to ~18.2 MB.

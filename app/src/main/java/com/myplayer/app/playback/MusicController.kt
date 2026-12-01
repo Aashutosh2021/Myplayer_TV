@@ -101,6 +101,11 @@ class MusicController @Inject constructor(
     val repeatMode: StateFlow<Int> = playbackStateManager.repeatMode
     val sleepTimerRemainingSeconds: StateFlow<Long> = sleepTimerManager.sleepTimerRemainingSeconds
     val currentAudioQuality: StateFlow<AudioQualityInfo> = playbackRouter.currentAudioQuality
+    val automixTelemetry: StateFlow<com.myplayer.app.playback.automix.AutoMixTelemetry> = audioFeatureManagers.automixTelemetry
+
+    fun setPlaylistMixContext(playlistId: Long?, mixItEnabled: Boolean) {
+        audioFeatureManagers.setPlaylistMixContext(playlistId, mixItEnabled)
+    }
 
     private var positionJob: Job? = null
 
@@ -830,6 +835,9 @@ class MusicController @Inject constructor(
             PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
             PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
             PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE,
+            PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE,
+            PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+            PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
             PlaybackException.ERROR_CODE_IO_UNSPECIFIED -> true
             else -> {
                 val cause = error.cause

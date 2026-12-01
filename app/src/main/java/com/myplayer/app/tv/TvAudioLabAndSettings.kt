@@ -59,7 +59,7 @@ fun TvAudioLabAndSettingsTab(
     val syncLanState by syncPlayViewModel.uiState.collectAsStateWithLifecycle()
     val listenTogetherState by syncPlayViewModel.ltState.collectAsStateWithLifecycle()
 
-    var section by remember { mutableStateOf(0) } // 0=Audio & DSP, 1=EQ & AutoEq, 2=SponsorBlock & Cast, 3=SyncPlay & Updates
+    var section by remember { mutableStateOf(0) } // 0=Audio & DSP, 1=EQ & AutoEq, 2=SponsorBlock & Cast, 3=SyncPlay & Updates, 4=8D/16D & Stage
     var autoEqQuery by remember { mutableStateOf("") }
 
     val qualityList = AudioQualityTier.entries
@@ -67,7 +67,52 @@ fun TvAudioLabAndSettingsTab(
     val clarityList = ClarityOutputPreset.entries
     val loudnessList = LoudnessMode.entries
     val spatialList = SpatialMode.entries
+    val crossmixStyleList = com.myplayer.app.playback.dsp.MyPlayerCrossmixStyle.entries
+    val orbitModeList = com.myplayer.app.myplayerfx.audio.SpatialOrbitMode.entries
+    val stagePresets = com.myplayer.app.myplayerfx.stage.StagePresets.All
+    val stageWalls = com.myplayer.app.myplayerfx.stage.StageWalls.entries
+    val stageSpeakers = com.myplayer.app.myplayerfx.stage.StageSpeakers.entries
+    val bridge = com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge
+    val stageState by bridge.stage.collectAsStateWithLifecycle()
     val myplayerState = com.myplayer.app.ui.myplayer.rememberMyPlayerUiStateHolder()
+
+    var orbitMode by remember { mutableStateOf(bridge.orbitMode) }
+    var orbitSpeedHz by remember { mutableFloatStateOf(bridge.orbitSpeedHz) }
+    var orbitDepth by remember { mutableFloatStateOf(bridge.orbitDepth) }
+    var lowOrbitDepth by remember { mutableFloatStateOf(bridge.lowOrbitDepth) }
+    var lowOrbitSpeedHz by remember { mutableFloatStateOf(bridge.lowOrbitSpeedHz) }
+    var lowOrbitAngleDeg by remember { mutableFloatStateOf(bridge.lowOrbitAngleDeg) }
+    var midOrbitDepth by remember { mutableFloatStateOf(bridge.midOrbitDepth) }
+    var midOrbitSpeedHz by remember { mutableFloatStateOf(bridge.midOrbitSpeedHz) }
+    var midOrbitAngleDeg by remember { mutableFloatStateOf(bridge.midOrbitAngleDeg) }
+    var highOrbitDepth by remember { mutableFloatStateOf(bridge.highOrbitDepth) }
+    var highOrbitSpeedHz by remember { mutableFloatStateOf(bridge.highOrbitSpeedHz) }
+    var highOrbitAngleDeg by remember { mutableFloatStateOf(bridge.highOrbitAngleDeg) }
+    var crossmixStyle by remember { mutableStateOf(bridge.crossmixStyle) }
+
+    LaunchedEffect(
+        orbitMode, orbitSpeedHz, orbitDepth,
+        lowOrbitDepth, lowOrbitSpeedHz, lowOrbitAngleDeg,
+        midOrbitDepth, midOrbitSpeedHz, midOrbitAngleDeg,
+        highOrbitDepth, highOrbitSpeedHz, highOrbitAngleDeg,
+        crossmixStyle
+    ) {
+        bridge.orbitMode = orbitMode
+        bridge.orbitSpeedHz = orbitSpeedHz
+        bridge.orbitDepth = orbitDepth
+        bridge.lowOrbitDepth = lowOrbitDepth
+        bridge.lowOrbitSpeedHz = lowOrbitSpeedHz
+        bridge.lowOrbitAngleDeg = lowOrbitAngleDeg
+        bridge.midOrbitDepth = midOrbitDepth
+        bridge.midOrbitSpeedHz = midOrbitSpeedHz
+        bridge.midOrbitAngleDeg = midOrbitAngleDeg
+        bridge.highOrbitDepth = highOrbitDepth
+        bridge.highOrbitSpeedHz = highOrbitSpeedHz
+        bridge.highOrbitAngleDeg = highOrbitAngleDeg
+        bridge.crossmixStyle = crossmixStyle
+        bridge.pushFx()
+        bridge.saveFineTune(context)
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         LazyRow(
@@ -80,6 +125,14 @@ fun TvAudioLabAndSettingsTab(
                     icon = Icons.Rounded.Tune,
                     selected = section == 0,
                     onClick = { section = 0 }
+                )
+            }
+            item {
+                TvActionChip(
+                    label = "8D / 16D & Stage",
+                    icon = Icons.Rounded.SpatialAudio,
+                    selected = section == 4,
+                    onClick = { section = 4 }
                 )
             }
             item {
@@ -190,7 +243,7 @@ fun TvAudioLabAndSettingsTab(
                             subtitle = "Wide living-room surround soundstage for TV & Home Theater",
                             checked = audioState.dolbySurroundAtmos,
                             icon = Icons.Rounded.SurroundSound,
-                            onToggle = { tvExtrasViewModel.setDolbySurroundAtmos(!audioState.dolbySurroundAtmos) }
+                            onToggle = { tvExtrasViewModel.setDolbySurroundAtmosState(!audioState.dolbySurroundAtmos, context) }
                         )
                     }
                     item {
@@ -199,7 +252,7 @@ fun TvAudioLabAndSettingsTab(
                             subtitle = audioState.spatialMode.description,
                             checked = audioState.spatialAudioEnabled,
                             icon = Icons.Rounded.SpatialAudio,
-                            onToggle = { tvExtrasViewModel.setSpatialAudioEnabled(!audioState.spatialAudioEnabled) }
+                            onToggle = { tvExtrasViewModel.setSpatialAudioEnabledState(!audioState.spatialAudioEnabled, context) }
                         )
                     }
                     item {
@@ -294,7 +347,7 @@ fun TvAudioLabAndSettingsTab(
                             subtitle = "Smooth dual-deck crossfade between consecutive tracks",
                             checked = audioState.crossfadeEnabled,
                             icon = Icons.Rounded.SwapHoriz,
-                            onToggle = { tvExtrasViewModel.setCrossfade(!audioState.crossfadeEnabled) }
+                            onToggle = { tvExtrasViewModel.setCrossfade(!audioState.crossfadeEnabled, context = context) }
                         )
                     }
                     if (audioState.crossfadeEnabled) {
@@ -305,25 +358,60 @@ fun TvAudioLabAndSettingsTab(
                                 valueText = "${audioState.crossfadeSeconds}s",
                                 icon = Icons.Rounded.Timer,
                                 onPrevious = {
-                                    tvExtrasViewModel.setCrossfade(true, (audioState.crossfadeSeconds - 1).coerceAtLeast(1))
+                                    tvExtrasViewModel.setCrossfade(true, (audioState.crossfadeSeconds - 1).coerceAtLeast(1), context)
                                 },
                                 onNext = {
-                                    tvExtrasViewModel.setCrossfade(true, (audioState.crossfadeSeconds + 1).coerceAtMost(12))
+                                    tvExtrasViewModel.setCrossfade(true, (audioState.crossfadeSeconds + 1).coerceAtMost(12), context)
+                                }
+                            )
+                        }
+                        item {
+                            val idx = crossmixStyleList.indexOf(crossmixStyle).coerceAtLeast(0)
+                            TvStepperCard(
+                                title = "Crossmix Style",
+                                subtitle = "D-Pad Left / Right to switch transition curve",
+                                valueText = crossmixStyle.label,
+                                icon = Icons.Rounded.Tune,
+                                onPrevious = {
+                                    crossmixStyle = crossmixStyleList[(idx - 1 + crossmixStyleList.size) % crossmixStyleList.size]
+                                },
+                                onNext = {
+                                    crossmixStyle = crossmixStyleList[(idx + 1) % crossmixStyleList.size]
                                 }
                             )
                         }
                     }
                     item {
                         TvToggleCard(
+                            title = "Pro DJ AutoMix (BPM & Key)",
+                            subtitle = "Automatically beat-match & phrase-align transitions on cue",
+                            checked = audioState.autoMixProEnabled,
+                            icon = Icons.Rounded.AutoAwesome,
+                            onToggle = { tvExtrasViewModel.setAutoMixProEnabled(!audioState.autoMixProEnabled) }
+                        )
+                    }
+                    item {
+                        val usbSub = if (usbStatus.connected) {
+                            val rateText = if (usbStatus.activeSampleRateHz > 0) "${usbStatus.activeSampleRateHz} Hz • " else ""
+                            "USB DAC: ${usbStatus.deviceName ?: "Connected"} ($rateText${usbStatus.activeBitDepth}-bit • ${usbStatus.activeTier.label})"
+                        } else {
+                            "Connect a USB DAC for bit-perfect local playback & 96 kHz online upsampling"
+                        }
+                        TvToggleCard(
                             title = "Bit-Perfect USB DAC Output",
-                            subtitle = if (usbStatus.connected) {
-                                "USB DAC: ${usbStatus.deviceName ?: "Connected"} (${usbStatus.activeSampleRateHz} Hz)"
-                            } else {
-                                "Connect a USB-C / USB-A DAC to your Android TV box for bit-perfect bypass"
-                            },
+                            subtitle = usbSub,
                             checked = audioState.bitPerfectMode,
                             icon = Icons.Rounded.Usb,
                             onToggle = { tvExtrasViewModel.setBitPerfect(!audioState.bitPerfectMode) }
+                        )
+                    }
+                    item {
+                        TvToggleCard(
+                            title = "Exclusive USB Hardware Control",
+                            subtitle = "Allow direct AAudio Exclusive & usbdevfs hardware DAC access",
+                            checked = audioState.usbExclusiveOutput,
+                            icon = Icons.Rounded.Headphones,
+                            onToggle = { tvExtrasViewModel.setUsbExclusive(!audioState.usbExclusiveOutput) }
                         )
                     }
                     item {
@@ -355,6 +443,19 @@ fun TvAudioLabAndSettingsTab(
                             checked = audioState.eqEnabled,
                             icon = Icons.Rounded.Equalizer,
                             onToggle = { tvExtrasViewModel.setEqEnabled(!audioState.eqEnabled) }
+                        )
+                    }
+                    item {
+                        TvToggleCard(
+                            title = "Auto Preamp (Anti-Clipping)",
+                            subtitle = "Automatically attenuates headroom on positive EQ boosts to prevent distortion",
+                            checked = myplayerState.autoPreamp,
+                            icon = Icons.Rounded.GraphicEq,
+                            onToggle = {
+                                myplayerState.autoPreamp = !myplayerState.autoPreamp
+                                bridge.syncFromUiState(myplayerState)
+                                myplayerState.saveAudioLabToPrefs()
+                            }
                         )
                     }
                     item {
@@ -669,6 +770,244 @@ fun TvAudioLabAndSettingsTab(
                     }
                 }
             }
+
+            // ── SECTION 4: 8D / 16D PER-FREQUENCY SPLIT & 3D SIMS STAGE ──
+            4 -> {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(bottom = 32.dp)
+                ) {
+                    item {
+                        TvSectionHeader(
+                            title = "8D / 16D Multi-Band Spatial Orbit",
+                            subtitle = "Independent Bass, Vocals & Treble 3D panning, speed & angle on D-Pad",
+                            trailing = {
+                                TvActionChip(
+                                    label = "Reset 8D / 16D",
+                                    icon = Icons.Rounded.Refresh,
+                                    accentColor = TvAccentPink,
+                                    onClick = {
+                                        orbitMode = com.myplayer.app.myplayerfx.audio.SpatialOrbitMode.OFF
+                                        orbitSpeedHz = 0.12f
+                                        orbitDepth = 0.85f
+                                        lowOrbitDepth = 0.22f
+                                        lowOrbitSpeedHz = 0.06f
+                                        lowOrbitAngleDeg = 0f
+                                        midOrbitDepth = 0.85f
+                                        midOrbitSpeedHz = 0.12f
+                                        midOrbitAngleDeg = 0f
+                                        highOrbitDepth = 0.85f
+                                        highOrbitSpeedHz = -0.16f
+                                        highOrbitAngleDeg = 120f
+                                    }
+                                )
+                            }
+                        )
+                    }
+                    item {
+                        val idx = orbitModeList.indexOf(orbitMode).coerceAtLeast(0)
+                        TvStepperCard(
+                            title = "Spatial Orbit Mode",
+                            subtitle = "Switch between Off, 8D Audio, or 16D Per-Frequency Split",
+                            valueText = orbitMode.label,
+                            icon = Icons.Rounded.SpatialAudio,
+                            onPrevious = { orbitMode = orbitModeList[(idx - 1 + orbitModeList.size) % orbitModeList.size] },
+                            onNext = { orbitMode = orbitModeList[(idx + 1) % orbitModeList.size] }
+                        )
+                    }
+                    if (orbitMode != com.myplayer.app.myplayerfx.audio.SpatialOrbitMode.OFF) {
+                        item {
+                            TvStepperCard(
+                                title = "Global Orbit Speed",
+                                subtitle = "Master 8D/16D orbit rate (Hz)",
+                                valueText = "${"%.2f".format(orbitSpeedHz)} Hz",
+                                icon = Icons.Rounded.Speed,
+                                onPrevious = { orbitSpeedHz = (orbitSpeedHz - 0.02f).coerceIn(0.04f, 0.40f) },
+                                onNext = { orbitSpeedHz = (orbitSpeedHz + 0.02f).coerceIn(0.04f, 0.40f) }
+                            )
+                        }
+                        item {
+                            TvStepperCard(
+                                title = "Global 3D Orbit Depth",
+                                subtitle = "Spatial panning width & head-shadow intensity",
+                                valueText = "${(orbitDepth * 100).toInt()}%",
+                                icon = Icons.Rounded.GraphicEq,
+                                onPrevious = { orbitDepth = (orbitDepth - 0.05f).coerceIn(0f, 1f) },
+                                onNext = { orbitDepth = (orbitDepth + 0.05f).coerceIn(0f, 1f) }
+                            )
+                        }
+                    }
+                    if (orbitMode == com.myplayer.app.myplayerfx.audio.SpatialOrbitMode.MODE_16D) {
+                        item {
+                            Tv16dBandSteppers(
+                                bandTitle = "Low Frequency (Bass)",
+                                depth = lowOrbitDepth,
+                                onDepth = { lowOrbitDepth = it },
+                                speedHz = lowOrbitSpeedHz,
+                                onSpeed = { lowOrbitSpeedHz = it },
+                                angleDeg = lowOrbitAngleDeg,
+                                onAngle = { lowOrbitAngleDeg = it }
+                            )
+                        }
+                        item {
+                            Tv16dBandSteppers(
+                                bandTitle = "Mid Frequency (Vocals)",
+                                depth = midOrbitDepth,
+                                onDepth = { midOrbitDepth = it },
+                                speedHz = midOrbitSpeedHz,
+                                onSpeed = { midOrbitSpeedHz = it },
+                                angleDeg = midOrbitAngleDeg,
+                                onAngle = { midOrbitAngleDeg = it }
+                            )
+                        }
+                        item {
+                            Tv16dBandSteppers(
+                                bandTitle = "High Frequency (Treble)",
+                                depth = highOrbitDepth,
+                                onDepth = { highOrbitDepth = it },
+                                speedHz = highOrbitSpeedHz,
+                                onSpeed = { highOrbitSpeedHz = it },
+                                angleDeg = highOrbitAngleDeg,
+                                onAngle = { highOrbitAngleDeg = it }
+                            )
+                        }
+                    }
+
+                    item {
+                        Spacer(Modifier.height(6.dp))
+                        TvSectionHeader(
+                            title = "3D Sims / Stage Room Simulator",
+                            subtitle = "Virtual acoustic room HRTF placement & reflections",
+                            trailing = {
+                                TvActionChip(
+                                    label = "Reset 3D Stage",
+                                    icon = Icons.Rounded.Refresh,
+                                    accentColor = TvAccentPurple,
+                                    onClick = {
+                                        bridge.updateStage(context) { cur ->
+                                            com.myplayer.app.myplayerfx.stage.StageSettings(
+                                                enabled = cur.enabled,
+                                                outputKinds = cur.outputKinds
+                                            )
+                                        }
+                                    }
+                                )
+                            }
+                        )
+                    }
+                    item {
+                        TvToggleCard(
+                            title = "3D Stage Room Engine",
+                            subtitle = if (stageState.enabled) "Active preset: ${stagePresets.firstOrNull { it.id == stageState.presetId }?.name ?: "Custom"}" else "Place vocals, instruments & subs in a 3D acoustic room",
+                            checked = stageState.enabled,
+                            icon = Icons.Rounded.SpeakerGroup,
+                            onToggle = { bridge.updateStage(context) { it.copy(enabled = !it.enabled) } }
+                        )
+                    }
+                    if (stageState.enabled) {
+                        item {
+                            val pIdx = stagePresets.indexOfFirst { it.id == stageState.presetId }.coerceAtLeast(0)
+                            val curPreset = stagePresets[pIdx]
+                            val applyStagePreset: (com.myplayer.app.myplayerfx.stage.StagePresets.Preset) -> Unit = { p ->
+                                bridge.updateStage(context) {
+                                    it.copy(
+                                        presetId = p.id,
+                                        objects = p.objects,
+                                        listener = p.listener,
+                                        roomSize = p.roomSize,
+                                        walls = p.walls,
+                                        roomAmount = p.roomAmount
+                                    )
+                                }
+                            }
+                            TvStepperCard(
+                                title = "Stage Room Preset",
+                                subtitle = "D-Pad Left / Right to switch acoustic room",
+                                valueText = curPreset.name,
+                                icon = Icons.Rounded.Tune,
+                                onPrevious = { applyStagePreset(stagePresets[(pIdx - 1 + stagePresets.size) % stagePresets.size]) },
+                                onNext = { applyStagePreset(stagePresets[(pIdx + 1) % stagePresets.size]) }
+                            )
+                        }
+                        item {
+                            val wIdx = stageWalls.indexOf(stageState.walls).coerceAtLeast(0)
+                            TvStepperCard(
+                                title = "Room Wall Material",
+                                subtitle = "Controls acoustic absorption & reflection damping",
+                                valueText = stageState.walls.name,
+                                icon = Icons.Rounded.Home,
+                                onPrevious = { bridge.updateStage(context) { it.copy(walls = stageWalls[(wIdx - 1 + stageWalls.size) % stageWalls.size]) } },
+                                onNext = { bridge.updateStage(context) { it.copy(walls = stageWalls[(wIdx + 1) % stageWalls.size]) } }
+                            )
+                        }
+                        item {
+                            TvStepperCard(
+                                title = "Stage Room Size",
+                                subtitle = "Scale room from intimate studio to concert hall",
+                                valueText = "${(stageState.roomSize * 100).toInt()}%",
+                                icon = Icons.Rounded.AspectRatio,
+                                onPrevious = { bridge.updateStage(context) { it.copy(roomSize = (it.roomSize - 0.08f).coerceIn(0f, 1f)) } },
+                                onNext = { bridge.updateStage(context) { it.copy(roomSize = (it.roomSize + 0.08f).coerceIn(0f, 1f)) } }
+                            )
+                        }
+                        item {
+                            val sIdx = stageSpeakers.indexOf(stageState.onSpeakers).coerceAtLeast(0)
+                            TvStepperCard(
+                                title = "Speaker Output Behavior",
+                                subtitle = "How 3D Stage adapts when playing over TV speakers",
+                                valueText = stageState.onSpeakers.name,
+                                icon = Icons.Rounded.Speaker,
+                                onPrevious = { bridge.updateStage(context) { it.copy(onSpeakers = stageSpeakers[(sIdx - 1 + stageSpeakers.size) % stageSpeakers.size]) } },
+                                onNext = { bridge.updateStage(context) { it.copy(onSpeakers = stageSpeakers[(sIdx + 1) % stageSpeakers.size]) } }
+                            )
+                        }
+                    }
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun Tv16dBandSteppers(
+    bandTitle: String,
+    depth: Float,
+    onDepth: (Float) -> Unit,
+    speedHz: Float,
+    onSpeed: (Float) -> Unit,
+    angleDeg: Float,
+    onAngle: (Float) -> Unit
+) {
+    val dirLabel = when {
+        speedHz > 0.01f -> "CW"
+        speedHz < -0.01f -> "CCW"
+        else -> "Fixed"
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(bandTitle, color = TvAccentGreen, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+        TvStepperCard(
+            title = "$bandTitle — Depth",
+            subtitle = "Orbit panning width for this band",
+            valueText = "${(depth * 100).toInt()}%",
+            icon = Icons.Rounded.GraphicEq,
+            onPrevious = { onDepth((depth - 0.05f).coerceIn(0f, 1f)) },
+            onNext = { onDepth((depth + 0.05f).coerceIn(0f, 1f)) }
+        )
+        TvStepperCard(
+            title = "$bandTitle — Rotation Speed",
+            subtitle = "Negative = CCW, 0.00 = Fixed, Positive = CW",
+            valueText = "${"%.2f".format(speedHz)} Hz ($dirLabel)",
+            icon = Icons.Rounded.Speed,
+            onPrevious = { onSpeed((speedHz - 0.04f).coerceIn(-0.40f, 0.40f)) },
+            onNext = { onSpeed((speedHz + 0.04f).coerceIn(-0.40f, 0.40f)) }
+        )
+        TvStepperCard(
+            title = "$bandTitle — Angle Position",
+            subtitle = "Initial azimuth angle (-180° to +180°)",
+            valueText = "${angleDeg.toInt()}°",
+            icon = Icons.Rounded.SpatialAudio,
+            onPrevious = { onAngle((angleDeg - 15f).coerceIn(-180f, 180f)) },
+            onNext = { onAngle((angleDeg + 15f).coerceIn(-180f, 180f)) }
+        )
     }
 }

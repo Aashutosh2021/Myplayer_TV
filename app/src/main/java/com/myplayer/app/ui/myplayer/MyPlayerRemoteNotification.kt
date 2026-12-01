@@ -38,14 +38,16 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.myplayer.app.ui.theme.NeonLimePrimary
-import com.myplayer.app.ui.theme.OnNeonLime
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.*
+import kotlin.math.min
+import kotlin.random.Random
 
 data class MyPlayerRemoteNotification(
     val id: String,
@@ -61,17 +63,40 @@ data class MyPlayerRemoteNotification(
 
 object MyPlayerRemoteNotificationManager {
     private const val FIRESTORE_PROJECT_ID = "myplayer-660ee"
+    private const val HOSTING_BASE_URL = "https://myplayer-660ee.web.app"
+    // Optional zero-quota static JSON feed hosted on Firebase Hosting CDN (0 Firestore reads!)
+    private const val STATIC_NOTIFS_FEED_URL = "$HOSTING_BASE_URL/notifications.json"
     private const val FIRESTORE_RUN_QUERY_URL =
         "https://firestore.googleapis.com/v1/projects/$FIRESTORE_PROJECT_ID/databases/(default)/documents:runQuery"
-    private const val FIRESTORE_NOTIFS_URL =
-        "https://firestore.googleapis.com/v1/projects/$FIRESTORE_PROJECT_ID/databases/(default)/documents/notifications?pageSize=100"
+    private const val FIRESTORE_NOTIFS_FALLBACK_URL =
+        "https://firestore.googleapis.com/v1/projects/$FIRESTORE_PROJECT_ID/databases/(default)/documents/notifications?pageSize=5"
+
     private const val CHANNEL_ID = "myplayer_remote_alerts"
     private const val PREFS_NAME = "myplayer_remote_notifs_prefs"
     private const val KEY_POSTED_SYS_IDS = "posted_sys_notif_ids"
     private const val KEY_SHOWN_POPUP_IDS = "shown_popup_notif_ids"
     private const val KEY_READ_IDS = "read_notif_ids"
+    private const val KEY_CACHED_NOTIFS_JSON = "cached_notifs_json"
+    private const val KEY_CACHED_ETAG = "cached_static_etag"
+    private const val KEY_LAST_SYNC_MS = "last_successful_sync_ms"
+    private const val KEY_RATE_LIMIT_UNTIL_MS = "rate_limit_until_ms"
+    private const val KEY_RATE_LIMIT_STRIKES = "rate_limit_strikes"
+    private const val KEY_LAST_MANUAL_CHECK_MS = "last_manual_check_ms"
+
+    // Quota-safe intervals for 2,000+ concurrent users on Firebase Spark Plan:
+    // - Auto-poll every 30 minutes (+ 0..3 min random jitter to avoid thundering herd)
+    // - Skip auto-poll on app relaunch if synced within the last 15 minutes
+    // - Fetch only top 5 notifications per query (6x–20x fewer Firestore reads)
+    // - On HTTP 429, stop immediately (never fire fallback GET) and apply persistent backoff
+    private const val AUTO_POLL_INTERVAL_MS = 30L * 60L * 1000L
+    private const val AUTO_POLL_JITTER_MAX_MS = 3L * 60L * 1000L
+    private const val MIN_AUTO_SYNC_GAP_MS = 15L * 60L * 1000L
+    private const val MANUAL_CHECK_COOLDOWN_MS = 30L * 1000L
+    private const val BASE_429_BACKOFF_MS = 15L * 60L * 1000L
+    private const val MAX_429_BACKOFF_MS = 2L * 60L * 60L * 1000L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val fetchMutex = Mutex()
     @Volatile private var pollingStarted = false
     @Volatile private var appContext: Context? = null
 
@@ -81,21 +106,100 @@ object MyPlayerRemoteNotificationManager {
     var activeRemotePopup by mutableStateOf<MyPlayerRemoteNotification?>(null)
     var notificationHistory by mutableStateOf<List<MyPlayerRemoteNotification>>(emptyList())
     var unreadCount by mutableIntStateOf(0)
-    var lastCheckStatus by mutableStateOf("Connected to myplayer-660ee")
+    var lastCheckStatus by mutableStateOf("Ready to sync")
+    var isRateLimited by mutableStateOf(false)
+    var isConnected by mutableStateOf(false)
+
+    private data class FetchResult(
+        val httpCode: Int,
+        val notifications: List<MyPlayerRemoteNotification> = emptyList(),
+        val retryAfterSec: Long? = null,
+        val notModified: Boolean = false
+    )
+
+    private fun getIdSet(prefs: android.content.SharedPreferences, key: String): HashSet<String> =
+        HashSet(prefs.getStringSet(key, emptySet()) ?: emptySet())
+
+    private fun addIdsToSet(prefs: android.content.SharedPreferences, key: String, ids: Collection<String>): HashSet<String> {
+        val updated = getIdSet(prefs, key)
+        updated.addAll(ids)
+        prefs.edit().putStringSet(key, updated).apply()
+        return updated
+    }
+
+    private fun loadCachedHistory(appCtx: Context) {
+        val prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val raw = prefs.getString(KEY_CACHED_NOTIFS_JSON, null) ?: return
+        val cached = runCatching {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val obj = arr.optJSONObject(i) ?: continue
+                    add(
+                        MyPlayerRemoteNotification(
+                            id = obj.optString("id"),
+                            title = obj.optString("title"),
+                            message = obj.optString("message"),
+                            category = obj.optString("category", "UPDATE 🚀"),
+                            buttonText = obj.optString("buttonText", "Check It Out 🔥"),
+                            actionUrl = obj.optString("actionUrl", ""),
+                            showSystemNotification = obj.optBoolean("showSystemNotification", true),
+                            showInAppPopup = obj.optBoolean("showInAppPopup", true),
+                            createdAtMs = obj.optLong("createdAtMs", 0L)
+                        )
+                    )
+                }
+            }
+        }.getOrDefault(emptyList())
+
+        if (cached.isNotEmpty()) {
+            val readIds = getIdSet(prefs, KEY_READ_IDS)
+            scope.launch(Dispatchers.Main) {
+                if (notificationHistory.isEmpty()) {
+                    notificationHistory = cached
+                    unreadCount = cached.count { it.id !in readIds }
+                }
+            }
+        }
+    }
+
+    private fun saveCachedHistory(prefs: android.content.SharedPreferences, list: List<MyPlayerRemoteNotification>) {
+        val arr = JSONArray()
+        list.take(20).forEach { n ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", n.id)
+                    put("title", n.title)
+                    put("message", n.message)
+                    put("category", n.category)
+                    put("buttonText", n.buttonText)
+                    put("actionUrl", n.actionUrl)
+                    put("showSystemNotification", n.showSystemNotification)
+                    put("showInAppPopup", n.showInAppPopup)
+                    put("createdAtMs", n.createdAtMs)
+                }
+            )
+        }
+        prefs.edit().putString(KEY_CACHED_NOTIFS_JSON, arr.toString()).apply()
+    }
 
     fun startAutoPolling(context: Context) {
         val appCtx = context.applicationContext
         appContext = appCtx
         ensureNotificationChannel(appCtx)
+        loadCachedHistory(appCtx)
         if (pollingStarted) return
         pollingStarted = true
 
         scope.launch {
+            // Small randomized startup jitter (2–15s) so 2,000+ users don't spike simultaneously
+            delay(Random.nextLong(2_000L, 15_000L))
             while (true) {
                 if (enabled) {
                     fetchNotificationsNow(appCtx, isManualCheck = false)
                 }
-                delay(25_000L) // Poll every 25 seconds for live updates from admin.html
+                val jitter = Random.nextLong(0L, AUTO_POLL_JITTER_MAX_MS)
+                delay(AUTO_POLL_INTERVAL_MS + jitter)
             }
         }
     }
@@ -104,8 +208,28 @@ object MyPlayerRemoteNotificationManager {
         val appCtx = context.applicationContext
         appContext = appCtx
         ensureNotificationChannel(appCtx)
+        loadCachedHistory(appCtx)
         scope.launch {
             fetchNotificationsNow(appCtx, isManualCheck = true)
+        }
+    }
+
+    fun onNotificationPermissionGranted(context: Context) {
+        val appCtx = context.applicationContext
+        appContext = appCtx
+        ensureNotificationChannel(appCtx)
+        scope.launch {
+            val history = notificationHistory
+            if (history.isNotEmpty()) {
+                val prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                val postedSysIds = getIdSet(prefs, KEY_POSTED_SYS_IDS)
+                val newestUnpostedSys = history.firstOrNull { it.showSystemNotification && it.id !in postedSysIds }
+                if (newestUnpostedSys != null && postAndroidSystemNotification(appCtx, newestUnpostedSys)) {
+                    addIdsToSet(prefs, KEY_POSTED_SYS_IDS, listOf(newestUnpostedSys.id))
+                }
+            } else {
+                fetchNotificationsNow(appCtx, isManualCheck = false)
+            }
         }
     }
 
@@ -140,150 +264,283 @@ object MyPlayerRemoteNotificationManager {
         )
     }
 
-    private fun fetchViaRunQuery(): List<MyPlayerRemoteNotification>? {
-        var conn: HttpURLConnection? = null
-        return try {
-            conn = (URL(FIRESTORE_RUN_QUERY_URL).openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 8000
-                readTimeout = 8000
-                doOutput = true
-                setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+    /**
+     * Tier 1 (Zero Firestore Quota): Try lightweight static JSON on Firebase Hosting CDN
+     * (`https://myplayer-660ee.web.app/notifications.json`) with ETag conditional GET (`304 Not Modified`).
+     * Returns null if not hosted (404), allowing clean fallback to Firestore REST API.
+     */
+    private fun fetchViaStaticHostingFeed(prefs: android.content.SharedPreferences): FetchResult? {
+        val conn = runCatching {
+            (URL(STATIC_NOTIFS_FEED_URL).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 6000
+                readTimeout = 6000
                 setRequestProperty("Accept", "application/json")
+                prefs.getString(KEY_CACHED_ETAG, null)?.takeIf { it.isNotBlank() }?.let { etag ->
+                    setRequestProperty("If-None-Match", etag)
+                }
             }
-            val body = """{"structuredQuery":{"from":[{"collectionId":"notifications"}],"orderBy":[{"field":{"fieldPath":"createdAtMs"},"direction":"DESCENDING"}],"limit":30}}"""
-            conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+        }.getOrNull() ?: return null
 
+        return try {
             val code = conn.responseCode
-            if (code !in 200..299) return null
-
-            val bodyText = conn.inputStream.bufferedReader().use { it.readText() }
-            val arr = JSONArray(bodyText)
+            if (code == 304) {
+                return FetchResult(httpCode = 304, notModified = true)
+            }
+            if (code == 404 || code !in 200..299) {
+                return null // Static feed not deployed yet — fall back to Firestore
+            }
+            val etag = conn.getHeaderField("ETag")
+            if (!etag.isNullOrBlank()) {
+                prefs.edit().putString(KEY_CACHED_ETAG, etag).apply()
+            }
+            val bodyText = conn.inputStream.bufferedReader().use { it.readText() }.trim()
+            val arr = when {
+                bodyText.startsWith("[") -> JSONArray(bodyText)
+                bodyText.startsWith("{") -> JSONObject(bodyText).optJSONArray("notifications") ?: return null
+                else -> return null
+            }
             val parsedList = mutableListOf<MyPlayerRemoteNotification>()
             for (i in 0 until arr.length()) {
-                val entry = arr.optJSONObject(i) ?: continue
-                val docObj = entry.optJSONObject("document") ?: continue
-                parseFirestoreDocument(docObj, i)?.let { parsedList.add(it) }
+                val obj = arr.optJSONObject(i) ?: continue
+                val title = obj.optString("title", "")
+                val message = obj.optString("message", "")
+                if (title.isBlank() && message.isBlank()) continue
+                parsedList.add(
+                    MyPlayerRemoteNotification(
+                        id = obj.optString("id").ifBlank { "static_$i" },
+                        title = title,
+                        message = message,
+                        category = obj.optString("category", "UPDATE 🚀"),
+                        buttonText = obj.optString("buttonText", "Check It Out 🔥"),
+                        actionUrl = obj.optString("actionUrl", ""),
+                        showSystemNotification = obj.optBoolean("showSystemNotification", true),
+                        showInAppPopup = obj.optBoolean("showInAppPopup", true),
+                        createdAtMs = obj.optLong("createdAtMs", System.currentTimeMillis())
+                    )
+                )
             }
-            parsedList
+            FetchResult(httpCode = code, notifications = parsedList)
         } catch (_: Exception) {
             null
         } finally {
-            conn?.disconnect()
+            conn.disconnect()
+        }
+    }
+
+    private fun fetchViaRunQuery(): FetchResult {
+        val conn = (URL(FIRESTORE_RUN_QUERY_URL).openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 8000
+            readTimeout = 8000
+            doOutput = true
+            setRequestProperty("Content-Type", "application/json")
+            setRequestProperty("Accept", "application/json")
+        }
+        return try {
+            // Limit to 5 latest notifications (cuts Firestore document reads by 6x vs limit:30)
+            val queryPayload =
+                """{"structuredQuery":{"from":[{"collectionId":"notifications"}],"orderBy":[{"field":{"fieldPath":"createdAtMs"},"direction":"DESCENDING"}],"limit":5}}"""
+            conn.outputStream.bufferedWriter().use { it.write(queryPayload) }
+            val code = conn.responseCode
+            val retryAfter = conn.getHeaderField("Retry-After")?.trim()?.toLongOrNull()
+            if (code !in 200..299) {
+                return FetchResult(httpCode = code, retryAfterSec = retryAfter)
+            }
+
+            val bodyText = conn.inputStream.bufferedReader().use { it.readText() }
+            val entries = JSONArray(bodyText)
+            val parsedList = mutableListOf<MyPlayerRemoteNotification>()
+            for (i in 0 until entries.length()) {
+                val entry = entries.optJSONObject(i) ?: continue
+                val docObj = entry.optJSONObject("document") ?: continue
+                parseFirestoreDocument(docObj, i)?.let { parsedList.add(it) }
+            }
+            FetchResult(httpCode = code, notifications = parsedList)
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    private fun fetchViaFallbackGet(): FetchResult {
+        val conn = (URL(FIRESTORE_NOTIFS_FALLBACK_URL).openConnection() as HttpURLConnection).apply {
+            requestMethod = "GET"
+            connectTimeout = 8000
+            readTimeout = 8000
+            setRequestProperty("Accept", "application/json")
+        }
+        return try {
+            val code = conn.responseCode
+            val retryAfter = conn.getHeaderField("Retry-After")?.trim()?.toLongOrNull()
+            if (code !in 200..299) {
+                return FetchResult(httpCode = code, retryAfterSec = retryAfter)
+            }
+
+            val bodyText = conn.inputStream.bufferedReader().use { it.readText() }
+            val root = JSONObject(bodyText)
+            val docs = root.optJSONArray("documents")
+            val parsedList = mutableListOf<MyPlayerRemoteNotification>()
+            if (docs != null) {
+                for (i in 0 until docs.length()) {
+                    val docObj = docs.optJSONObject(i) ?: continue
+                    parseFirestoreDocument(docObj, i)?.let { parsedList.add(it) }
+                }
+            }
+            FetchResult(httpCode = code, notifications = parsedList)
+        } finally {
+            conn.disconnect()
         }
     }
 
     suspend fun fetchNotificationsNow(context: Context, isManualCheck: Boolean = false) {
-        val appCtx = context.applicationContext
-        appContext = appCtx
+        if (!fetchMutex.tryLock()) return
         try {
-            val parsedList = fetchViaRunQuery() ?: run {
-                val conn = (URL(FIRESTORE_NOTIFS_URL).openConnection() as HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    connectTimeout = 8000
-                    readTimeout = 8000
-                    setRequestProperty("Accept", "application/json")
+            val appCtx = context.applicationContext
+            appContext = appCtx
+            val prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val now = System.currentTimeMillis()
+
+            // 1. Respect persisted HTTP 429 rate-limit backoff (prevents hammering exhausted Firestore quota)
+            val rateLimitUntil = prefs.getLong(KEY_RATE_LIMIT_UNTIL_MS, 0L)
+            if (now < rateLimitUntil) {
+                val minsLeft = ((rateLimitUntil - now + 59_999L) / 60_000L).coerceAtLeast(1L)
+                withContext(Dispatchers.Main) {
+                    isRateLimited = true
+                    isConnected = false
+                    lastCheckStatus = "Server busy (HTTP 429) • Retrying in ~${minsLeft}m"
+                    if (isManualCheck && notificationHistory.isNotEmpty()) {
+                        activeRemotePopup = notificationHistory.first()
+                    }
                 }
-                try {
-                    val code = conn.responseCode
-                    if (code !in 200..299) {
-                        withContext(Dispatchers.Main) {
-                            lastCheckStatus = "Sync status: HTTP $code"
-                        }
-                        return
+                return
+            }
+
+            // 2. Throttle auto-polls across frequent app restarts (15-min window) & debounce manual taps (30s)
+            val lastSyncMs = prefs.getLong(KEY_LAST_SYNC_MS, 0L)
+            if (!isManualCheck && lastSyncMs > 0L && (now - lastSyncMs) < MIN_AUTO_SYNC_GAP_MS) {
+                withContext(Dispatchers.Main) {
+                    isRateLimited = false
+                    isConnected = true
+                    val timeStr = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(lastSyncMs))
+                    lastCheckStatus = "Synced $timeStr • ${notificationHistory.size} notification(s)"
+                }
+                return
+            }
+            if (isManualCheck) {
+                val lastManualMs = prefs.getLong(KEY_LAST_MANUAL_CHECK_MS, 0L)
+                if ((now - lastManualMs) < MANUAL_CHECK_COOLDOWN_MS && notificationHistory.isNotEmpty()) {
+                    withContext(Dispatchers.Main) {
+                        activeRemotePopup = notificationHistory.first()
                     }
-                    val bodyText = conn.inputStream.bufferedReader().use { it.readText() }
-                    val root = JSONObject(bodyText)
-                    val docs = root.optJSONArray("documents")
-                    val fallbackList = mutableListOf<MyPlayerRemoteNotification>()
-                    if (docs != null) {
-                        for (i in 0 until docs.length()) {
-                            val docObj = docs.optJSONObject(i) ?: continue
-                            parseFirestoreDocument(docObj, i)?.let { fallbackList.add(it) }
-                        }
+                    return
+                }
+                prefs.edit().putLong(KEY_LAST_MANUAL_CHECK_MS, now).apply()
+            }
+
+            // 3. Try Tier 1 (Zero-quota static Hosting JSON) first, then Tier 2 (Firestore runQuery)
+            val staticResult = fetchViaStaticHostingFeed(prefs)
+            if (staticResult != null && staticResult.notModified) {
+                prefs.edit()
+                    .putLong(KEY_LAST_SYNC_MS, now)
+                    .putLong(KEY_RATE_LIMIT_UNTIL_MS, 0L)
+                    .putInt(KEY_RATE_LIMIT_STRIKES, 0)
+                    .apply()
+                withContext(Dispatchers.Main) {
+                    isRateLimited = false
+                    isConnected = true
+                    val timeStr = SimpleDateFormat("hh:mm:ss a", Locale.getDefault()).format(Date(now))
+                    lastCheckStatus = "Up to date $timeStr • ${notificationHistory.size} notification(s)"
+                    if (isManualCheck && notificationHistory.isNotEmpty()) {
+                        activeRemotePopup = notificationHistory.first()
                     }
-                    fallbackList
-                } finally {
-                    conn.disconnect()
+                }
+                return
+            }
+
+            val result: FetchResult = if (staticResult != null && staticResult.httpCode in 200..299) {
+                staticResult
+            } else {
+                val primary = fetchViaRunQuery()
+                when {
+                    primary.httpCode in 200..299 -> primary
+                    primary.httpCode == 429 -> {
+                        // CRITICAL: NEVER fire fallback GET on HTTP 429! That doubled quota burn.
+                        primary
+                    }
+                    else -> fetchViaFallbackGet()
                 }
             }
 
-            val sorted = parsedList.sortedByDescending { it.createdAtMs }
-            val prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            val postedSysIds = HashSet(prefs.getStringSet(KEY_POSTED_SYS_IDS, emptySet()) ?: emptySet())
-            val shownPopupIds = HashSet(prefs.getStringSet(KEY_SHOWN_POPUP_IDS, emptySet()) ?: emptySet())
-            val readIds = HashSet(prefs.getStringSet(KEY_READ_IDS, emptySet()) ?: emptySet())
+            if (result.httpCode == 429) {
+                val strikes = (prefs.getInt(KEY_RATE_LIMIT_STRIKES, 0) + 1).coerceAtMost(5)
+                val expBackoffMs = min(BASE_429_BACKOFF_MS * (1L shl (strikes - 1)), MAX_429_BACKOFF_MS)
+                val retryHeaderMs = (result.retryAfterSec ?: 0L) * 1000L
+                val backoffMs = maxOf(expBackoffMs, retryHeaderMs) + Random.nextLong(10_000L, 60_000L)
+                val untilMs = now + backoffMs
+                prefs.edit()
+                    .putLong(KEY_RATE_LIMIT_UNTIL_MS, untilMs)
+                    .putInt(KEY_RATE_LIMIT_STRIKES, strikes)
+                    .apply()
+                val minsLeft = ((backoffMs + 59_999L) / 60_000L).coerceAtLeast(1L)
+                withContext(Dispatchers.Main) {
+                    isRateLimited = true
+                    isConnected = false
+                    lastCheckStatus = "Server quota limit (HTTP 429) • Auto-paused for ${minsLeft}m"
+                }
+                return
+            }
+
+            if (result.httpCode !in 200..299) {
+                withContext(Dispatchers.Main) {
+                    isRateLimited = false
+                    isConnected = false
+                    lastCheckStatus = "Sync status: HTTP ${result.httpCode}"
+                }
+                return
+            }
+
+            // Success: reset backoff & persist cache
+            val sorted = result.notifications.sortedByDescending { it.createdAtMs }
+            prefs.edit()
+                .putLong(KEY_LAST_SYNC_MS, now)
+                .putLong(KEY_RATE_LIMIT_UNTIL_MS, 0L)
+                .putInt(KEY_RATE_LIMIT_STRIKES, 0)
+                .apply()
+            saveCachedHistory(prefs, sorted)
+
+            val postedSysIds = getIdSet(prefs, KEY_POSTED_SYS_IDS)
+            val shownPopupIds = getIdSet(prefs, KEY_SHOWN_POPUP_IDS)
+            val readIds = getIdSet(prefs, KEY_READ_IDS)
 
             val newestUnpostedSys = sorted.firstOrNull { it.showSystemNotification && it.id !in postedSysIds }
+            if (newestUnpostedSys != null && postAndroidSystemNotification(appCtx, newestUnpostedSys)) {
+                addIdsToSet(prefs, KEY_POSTED_SYS_IDS, listOf(newestUnpostedSys.id))
+            }
+
             val newestUnshownPopup = sorted.firstOrNull { it.showInAppPopup && it.id !in shownPopupIds }
 
             withContext(Dispatchers.Main) {
+                isRateLimited = false
+                isConnected = true
                 notificationHistory = sorted
                 unreadCount = sorted.count { it.id !in readIds }
-                val timeStr = SimpleDateFormat("hh:mm:ss a", Locale.getDefault()).format(Date())
+                val timeStr = SimpleDateFormat("hh:mm:ss a", Locale.getDefault()).format(Date(now))
                 lastCheckStatus = "Synced $timeStr • ${sorted.size} notification(s)"
 
-                if (newestUnpostedSys != null && postAndroidSystemNotification(appCtx, newestUnpostedSys)) {
-                    val updatedSysIds = HashSet(prefs.getStringSet(KEY_POSTED_SYS_IDS, emptySet()) ?: emptySet())
-                    updatedSysIds.add(newestUnpostedSys.id)
-                    prefs.edit().putStringSet(KEY_POSTED_SYS_IDS, updatedSysIds).apply()
-                }
-
-                if (activeRemotePopup == null) {
-                    if (newestUnshownPopup != null) {
-                        activeRemotePopup = newestUnshownPopup
-                    } else if (isManualCheck && sorted.isNotEmpty()) {
-                        // When user manually taps "Check Now" in Settings, preview the latest notification
-                        activeRemotePopup = sorted.first()
-                    }
+                if (newestUnshownPopup != null && activeRemotePopup == null) {
+                    activeRemotePopup = newestUnshownPopup
+                } else if (isManualCheck && sorted.isNotEmpty()) {
+                    activeRemotePopup = sorted.first()
                 }
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             withContext(Dispatchers.Main) {
+                isConnected = false
                 lastCheckStatus = "Offline / waiting for connection"
             }
+        } finally {
+            fetchMutex.unlock()
         }
-    }
-
-    fun onNotificationPermissionGranted(context: Context) {
-        val appCtx = context.applicationContext
-        appContext = appCtx
-        ensureNotificationChannel(appCtx)
-        scope.launch {
-            if (notificationHistory.isEmpty()) {
-                fetchNotificationsNow(appCtx, isManualCheck = false)
-                return@launch
-            }
-            val prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            val postedSysIds = HashSet(prefs.getStringSet(KEY_POSTED_SYS_IDS, emptySet()) ?: emptySet())
-            val newestUnposted = notificationHistory.firstOrNull {
-                it.showSystemNotification && it.id !in postedSysIds
-            } ?: return@launch
-            if (postAndroidSystemNotification(appCtx, newestUnposted)) {
-                postedSysIds.add(newestUnposted.id)
-                prefs.edit().putStringSet(KEY_POSTED_SYS_IDS, postedSysIds).apply()
-            }
-        }
-    }
-
-    fun markAllAsRead(context: Context) {
-        val appCtx = context.applicationContext
-        appContext = appCtx
-        val history = notificationHistory
-        if (history.isEmpty()) {
-            unreadCount = 0
-            return
-        }
-        val prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val readIds = HashSet(prefs.getStringSet(KEY_READ_IDS, emptySet()) ?: emptySet())
-        var changed = false
-        for (item in history) {
-            if (readIds.add(item.id)) changed = true
-        }
-        if (changed) {
-            prefs.edit().putStringSet(KEY_READ_IDS, readIds).apply()
-        }
-        unreadCount = 0
     }
 
     fun requestNotificationPermissionIfNeeded(activity: Activity?) {
@@ -375,21 +632,22 @@ object MyPlayerRemoteNotificationManager {
     }
 
     fun dismissActivePopup(context: Context? = appContext) {
-        val dismissed = activeRemotePopup
+        val current = activeRemotePopup
         activeRemotePopup = null
-        val ctx = context?.applicationContext ?: appContext ?: return
-        if (dismissed != null) {
-            val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            val shownIds = HashSet(prefs.getStringSet(KEY_SHOWN_POPUP_IDS, emptySet()) ?: emptySet())
-            shownIds.add(dismissed.id)
-            val readIds = HashSet(prefs.getStringSet(KEY_READ_IDS, emptySet()) ?: emptySet())
-            readIds.add(dismissed.id)
-            prefs.edit()
-                .putStringSet(KEY_SHOWN_POPUP_IDS, shownIds)
-                .putStringSet(KEY_READ_IDS, readIds)
-                .apply()
+        if (current != null && context != null) {
+            val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            addIdsToSet(prefs, KEY_SHOWN_POPUP_IDS, listOf(current.id))
+            val readIds = addIdsToSet(prefs, KEY_READ_IDS, listOf(current.id))
             unreadCount = notificationHistory.count { it.id !in readIds }
         }
+    }
+
+    fun markAllAsRead(context: Context) {
+        val appCtx = context.applicationContext
+        appContext = appCtx
+        val prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        addIdsToSet(prefs, KEY_READ_IDS, notificationHistory.map { it.id })
+        unreadCount = 0
     }
 }
 
@@ -401,7 +659,6 @@ fun MyPlayerRemoteNotificationPopupDialog(
 ) {
     val context = LocalContext.current
 
-    // Force user to read: Cannot dismiss by clicking outside or pressing back button!
     Dialog(
         onDismissRequest = { /* Forced read: cannot dismiss outside without tapping action button */ },
         properties = DialogProperties(
@@ -526,9 +783,14 @@ fun MyPlayerRemoteNotificationsCenterScreen(
 ) {
     val context = LocalContext.current
     val history = MyPlayerRemoteNotificationManager.notificationHistory
+    val isConnected = MyPlayerRemoteNotificationManager.isConnected
+    val isRateLimited = MyPlayerRemoteNotificationManager.isRateLimited
+    val statusText = MyPlayerRemoteNotificationManager.lastCheckStatus
 
     LaunchedEffect(history) {
-        MyPlayerRemoteNotificationManager.markAllAsRead(context)
+        if (history.isNotEmpty()) {
+            MyPlayerRemoteNotificationManager.markAllAsRead(context)
+        }
     }
 
     LazyColumn(
@@ -555,10 +817,20 @@ fun MyPlayerRemoteNotificationsCenterScreen(
                 color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(Modifier.height(4.dp))
+            val statusColor = when {
+                isRateLimited -> Color(0xFFFFB74D)
+                isConnected -> MyPlayerAccentGreen
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            val headerPrefix = when {
+                isConnected -> "Connected to myplayer-660ee.web.app • "
+                isRateLimited -> "Paused (Rate Limited) • "
+                else -> "myplayer-660ee.web.app • "
+            }
             Text(
-                text = "Connected to https://myplayer-660ee.web.app • ${MyPlayerRemoteNotificationManager.lastCheckStatus}",
+                text = "$headerPrefix$statusText",
                 fontSize = 12.sp,
-                color = MyPlayerAccentGreen
+                color = statusColor
             )
         }
 
@@ -721,5 +993,3 @@ fun MyPlayerRemoteNotificationsCenterScreen(
         item { Spacer(Modifier.height(90.dp)) }
     }
 }
-
-

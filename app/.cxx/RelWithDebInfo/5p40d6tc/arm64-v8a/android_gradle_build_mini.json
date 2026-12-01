@@ -23,10 +23,34 @@
       "output": "E:\\MyPlayer\\MyPlayer_TV\\app\\build\\intermediates\\cxx\\RelWithDebInfo\\5p40d6tc\\obj\\arm64-v8a\\libmyplayer_security.so",
       "runtimeFiles": []
     },
+    "myplayerstage::@6890427a1f51a3e7e1df": {
+      "artifactName": "myplayerstage",
+      "abi": "arm64-v8a",
+      "output": "E:\\MyPlayer\\MyPlayer_TV\\app\\build\\intermediates\\cxx\\RelWithDebInfo\\5p40d6tc\\obj\\arm64-v8a\\libmyplayerstage.so",
+      "runtimeFiles": []
+    },
     "lastwave_audio_engine::@6890427a1f51a3e7e1df": {
       "artifactName": "lastwave_audio_engine",
       "abi": "arm64-v8a",
       "output": "E:\\MyPlayer\\MyPlayer_TV\\app\\build\\intermediates\\cxx\\RelWithDebInfo\\5p40d6tc\\obj\\arm64-v8a\\liblastwave_audio_engine.so",
+      "runtimeFiles": []
+    },
+    "myplayerfx::@6890427a1f51a3e7e1df": {
+      "artifactName": "myplayerfx",
+      "abi": "arm64-v8a",
+      "output": "E:\\MyPlayer\\MyPlayer_TV\\app\\build\\intermediates\\cxx\\RelWithDebInfo\\5p40d6tc\\obj\\arm64-v8a\\libmyplayerfx.so",
+      "runtimeFiles": []
+    },
+    "myplayerusb::@6890427a1f51a3e7e1df": {
+      "artifactName": "myplayerusb",
+      "abi": "arm64-v8a",
+      "output": "E:\\MyPlayer\\MyPlayer_TV\\app\\build\\intermediates\\cxx\\RelWithDebInfo\\5p40d6tc\\obj\\arm64-v8a\\libmyplayerusb.so",
+      "runtimeFiles": []
+    },
+    "jamesdsp_eel2::@6890427a1f51a3e7e1df": {
+      "artifactName": "jamesdsp_eel2",
+      "abi": "arm64-v8a",
+      "output": "E:\\MyPlayer\\MyPlayer_TV\\app\\.cxx\\RelWithDebInfo\\5p40d6tc\\arm64-v8a\\libjamesdsp_eel2.a",
       "runtimeFiles": []
     }
   }

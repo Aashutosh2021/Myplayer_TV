@@ -17,6 +17,12 @@
     "{LIST_OF_TARGETS_TO_BUILD}"
   ],
   "libraries": {
+    "jamesdsp_eel2::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "armeabi-v7a",
+      "artifactName": "jamesdsp_eel2",
+      "output": "E:\\MyPlayer\\MyPlayer_TV\\app\\.cxx\\RelWithDebInfo\\5p40d6tc\\armeabi-v7a\\libjamesdsp_eel2.a"
+    },
     "lastwave_audio_engine::@6890427a1f51a3e7e1df": {
       "toolchain": "toolchain",
       "abi": "armeabi-v7a",
@@ -30,6 +36,27 @@
       "artifactName": "myplayer_security",
       "output": "E:\\MyPlayer\\MyPlayer_TV\\app\\build\\intermediates\\cxx\\RelWithDebInfo\\5p40d6tc\\obj\\armeabi-v7a\\libmyplayer_security.so",
       "runtimeFiles": []
+    },
+    "myplayerfx::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "armeabi-v7a",
+      "artifactName": "myplayerfx",
+      "output": "E:\\MyPlayer\\MyPlayer_TV\\app\\build\\intermediates\\cxx\\RelWithDebInfo\\5p40d6tc\\obj\\armeabi-v7a\\libmyplayerfx.so",
+      "runtimeFiles": []
+    },
+    "myplayerstage::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "armeabi-v7a",
+      "artifactName": "myplayerstage",
+      "output": "E:\\MyPlayer\\MyPlayer_TV\\app\\build\\intermediates\\cxx\\RelWithDebInfo\\5p40d6tc\\obj\\armeabi-v7a\\libmyplayerstage.so",
+      "runtimeFiles": []
+    },
+    "myplayerusb::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "armeabi-v7a",
+      "artifactName": "myplayerusb",
+      "output": "E:\\MyPlayer\\MyPlayer_TV\\app\\build\\intermediates\\cxx\\RelWithDebInfo\\5p40d6tc\\obj\\armeabi-v7a\\libmyplayerusb.so",
+      "runtimeFiles": []
     }
   },
   "toolchains": {
@@ -38,7 +65,9 @@
       "cppCompilerExecutable": "C:\\Android\\ndk\\28.2.13676358\\toolchains\\llvm\\prebuilt\\windows-x86_64\\bin\\clang++.exe"
     }
   },
-  "cFileExtensions": [],
+  "cFileExtensions": [
+    "c"
+  ],
   "cppFileExtensions": [
     "cpp"
   ]

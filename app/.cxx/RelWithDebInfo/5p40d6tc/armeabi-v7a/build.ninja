@@ -18,7 +18,7 @@
 #############################################
 # Minimal version of Ninja required by this file
 
-ninja_required_version = 1.5
+ninja_required_version = 1.8
 
 
 #############################################
@@ -55,8 +55,6 @@ build CMakeFiles/myplayer_security.dir/native-lib.cpp.o: CXX_COMPILER__myplayer_
   FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -fstack-protector-strong -D_FORTIFY_SOURCE=2 -O2 -fvisibility=hidden -fPIC
   OBJECT_DIR = CMakeFiles\myplayer_security.dir
   OBJECT_FILE_DIR = CMakeFiles\myplayer_security.dir
-  TARGET_COMPILE_PDB = CMakeFiles\myplayer_security.dir\
-  TARGET_PDB = E:\MyPlayer\MyPlayer_TV\app\build\intermediates\cxx\RelWithDebInfo\5p40d6tc\obj\armeabi-v7a\libmyplayer_security.pdb
 
 
 # =============================================================================
@@ -75,9 +73,8 @@ build E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6
   PRE_LINK = cd .
   SONAME = libmyplayer_security.so
   SONAME_FLAG = -Wl,-soname,
-  TARGET_COMPILE_PDB = CMakeFiles\myplayer_security.dir\
   TARGET_FILE = E:\MyPlayer\MyPlayer_TV\app\build\intermediates\cxx\RelWithDebInfo\5p40d6tc\obj\armeabi-v7a\libmyplayer_security.so
-  TARGET_PDB = E:\MyPlayer\MyPlayer_TV\app\build\intermediates\cxx\RelWithDebInfo\5p40d6tc\obj\armeabi-v7a\libmyplayer_security.pdb
+  TARGET_PDB = myplayer_security.so.dbg
 
 # =============================================================================
 # Object build statements for SHARED_LIBRARY target lastwave_audio_engine
@@ -94,8 +91,6 @@ build CMakeFiles/lastwave_audio_engine.dir/AudioEngine.cpp.o: CXX_COMPILER__last
   FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -std=c++17 -O3 -Wall -fPIC
   OBJECT_DIR = CMakeFiles\lastwave_audio_engine.dir
   OBJECT_FILE_DIR = CMakeFiles\lastwave_audio_engine.dir
-  TARGET_COMPILE_PDB = CMakeFiles\lastwave_audio_engine.dir\
-  TARGET_PDB = E:\MyPlayer\MyPlayer_TV\app\build\intermediates\cxx\RelWithDebInfo\5p40d6tc\obj\armeabi-v7a\liblastwave_audio_engine.pdb
 
 build CMakeFiles/lastwave_audio_engine.dir/DspProcessor.cpp.o: CXX_COMPILER__lastwave_audio_engine_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/DspProcessor.cpp || cmake_object_order_depends_target_lastwave_audio_engine
   DEFINES = -Dlastwave_audio_engine_EXPORTS
@@ -103,8 +98,6 @@ build CMakeFiles/lastwave_audio_engine.dir/DspProcessor.cpp.o: CXX_COMPILER__las
   FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -std=c++17 -O3 -Wall -fPIC
   OBJECT_DIR = CMakeFiles\lastwave_audio_engine.dir
   OBJECT_FILE_DIR = CMakeFiles\lastwave_audio_engine.dir
-  TARGET_COMPILE_PDB = CMakeFiles\lastwave_audio_engine.dir\
-  TARGET_PDB = E:\MyPlayer\MyPlayer_TV\app\build\intermediates\cxx\RelWithDebInfo\5p40d6tc\obj\armeabi-v7a\liblastwave_audio_engine.pdb
 
 build CMakeFiles/lastwave_audio_engine.dir/ParametricEq.cpp.o: CXX_COMPILER__lastwave_audio_engine_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/ParametricEq.cpp || cmake_object_order_depends_target_lastwave_audio_engine
   DEFINES = -Dlastwave_audio_engine_EXPORTS
@@ -112,8 +105,20 @@ build CMakeFiles/lastwave_audio_engine.dir/ParametricEq.cpp.o: CXX_COMPILER__las
   FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -std=c++17 -O3 -Wall -fPIC
   OBJECT_DIR = CMakeFiles\lastwave_audio_engine.dir
   OBJECT_FILE_DIR = CMakeFiles\lastwave_audio_engine.dir
-  TARGET_COMPILE_PDB = CMakeFiles\lastwave_audio_engine.dir\
-  TARGET_PDB = E:\MyPlayer\MyPlayer_TV\app\build\intermediates\cxx\RelWithDebInfo\5p40d6tc\obj\armeabi-v7a\liblastwave_audio_engine.pdb
+
+build CMakeFiles/lastwave_audio_engine.dir/dsd/DsdDecimator.cpp.o: CXX_COMPILER__lastwave_audio_engine_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/dsd/DsdDecimator.cpp || cmake_object_order_depends_target_lastwave_audio_engine
+  DEFINES = -Dlastwave_audio_engine_EXPORTS
+  DEP_FILE = CMakeFiles\lastwave_audio_engine.dir\dsd\DsdDecimator.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -std=c++17 -O3 -Wall -fPIC
+  OBJECT_DIR = CMakeFiles\lastwave_audio_engine.dir
+  OBJECT_FILE_DIR = CMakeFiles\lastwave_audio_engine.dir\dsd
+
+build CMakeFiles/lastwave_audio_engine.dir/dsd/DsdJniBridge.cpp.o: CXX_COMPILER__lastwave_audio_engine_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/dsd/DsdJniBridge.cpp || cmake_object_order_depends_target_lastwave_audio_engine
+  DEFINES = -Dlastwave_audio_engine_EXPORTS
+  DEP_FILE = CMakeFiles\lastwave_audio_engine.dir\dsd\DsdJniBridge.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -std=c++17 -O3 -Wall -fPIC
+  OBJECT_DIR = CMakeFiles\lastwave_audio_engine.dir
+  OBJECT_FILE_DIR = CMakeFiles\lastwave_audio_engine.dir\dsd
 
 
 # =============================================================================
@@ -123,7 +128,7 @@ build CMakeFiles/lastwave_audio_engine.dir/ParametricEq.cpp.o: CXX_COMPILER__las
 #############################################
 # Link the shared library E:\MyPlayer\MyPlayer_TV\app\build\intermediates\cxx\RelWithDebInfo\5p40d6tc\obj\armeabi-v7a\liblastwave_audio_engine.so
 
-build E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/liblastwave_audio_engine.so: CXX_SHARED_LIBRARY_LINKER__lastwave_audio_engine_RelWithDebInfo CMakeFiles/lastwave_audio_engine.dir/AudioEngine.cpp.o CMakeFiles/lastwave_audio_engine.dir/DspProcessor.cpp.o CMakeFiles/lastwave_audio_engine.dir/ParametricEq.cpp.o
+build E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/liblastwave_audio_engine.so: CXX_SHARED_LIBRARY_LINKER__lastwave_audio_engine_RelWithDebInfo CMakeFiles/lastwave_audio_engine.dir/AudioEngine.cpp.o CMakeFiles/lastwave_audio_engine.dir/DspProcessor.cpp.o CMakeFiles/lastwave_audio_engine.dir/ParametricEq.cpp.o CMakeFiles/lastwave_audio_engine.dir/dsd/DsdDecimator.cpp.o CMakeFiles/lastwave_audio_engine.dir/dsd/DsdJniBridge.cpp.o
   LANGUAGE_COMPILE_FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG
   LINK_FLAGS = -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments  -Wl,--gc-sections   -Wl,-z,max-page-size=16384
   LINK_LIBRARIES = -landroid  -llog  -lm  -latomic -lm
@@ -132,9 +137,763 @@ build E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6
   PRE_LINK = cd .
   SONAME = liblastwave_audio_engine.so
   SONAME_FLAG = -Wl,-soname,
-  TARGET_COMPILE_PDB = CMakeFiles\lastwave_audio_engine.dir\
   TARGET_FILE = E:\MyPlayer\MyPlayer_TV\app\build\intermediates\cxx\RelWithDebInfo\5p40d6tc\obj\armeabi-v7a\liblastwave_audio_engine.so
-  TARGET_PDB = E:\MyPlayer\MyPlayer_TV\app\build\intermediates\cxx\RelWithDebInfo\5p40d6tc\obj\armeabi-v7a\liblastwave_audio_engine.pdb
+  TARGET_PDB = lastwave_audio_engine.so.dbg
+
+# =============================================================================
+# Object build statements for SHARED_LIBRARY target myplayerstage
+
+
+#############################################
+# Order-only phony target for myplayerstage
+
+build cmake_object_order_depends_target_myplayerstage: phony || CMakeFiles/myplayerstage.dir
+
+build CMakeFiles/myplayerstage.dir/stage/splitter.cpp.o: CXX_COMPILER__myplayerstage_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/stage/splitter.cpp || cmake_object_order_depends_target_myplayerstage
+  DEFINES = -Dmyplayerstage_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerstage.dir\stage\splitter.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -ffp-contract=fast -Wall -fvisibility=hidden -std=c++17
+  OBJECT_DIR = CMakeFiles\myplayerstage.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerstage.dir\stage
+
+build CMakeFiles/myplayerstage.dir/stage/hrtf.cpp.o: CXX_COMPILER__myplayerstage_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/stage/hrtf.cpp || cmake_object_order_depends_target_myplayerstage
+  DEFINES = -Dmyplayerstage_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerstage.dir\stage\hrtf.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -ffp-contract=fast -Wall -fvisibility=hidden -std=c++17
+  OBJECT_DIR = CMakeFiles\myplayerstage.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerstage.dir\stage
+
+build CMakeFiles/myplayerstage.dir/stage/tail.cpp.o: CXX_COMPILER__myplayerstage_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/stage/tail.cpp || cmake_object_order_depends_target_myplayerstage
+  DEFINES = -Dmyplayerstage_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerstage.dir\stage\tail.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -ffp-contract=fast -Wall -fvisibility=hidden -std=c++17
+  OBJECT_DIR = CMakeFiles\myplayerstage.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerstage.dir\stage
+
+build CMakeFiles/myplayerstage.dir/stage/engine.cpp.o: CXX_COMPILER__myplayerstage_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/stage/engine.cpp || cmake_object_order_depends_target_myplayerstage
+  DEFINES = -Dmyplayerstage_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerstage.dir\stage\engine.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -ffp-contract=fast -Wall -fvisibility=hidden -std=c++17
+  OBJECT_DIR = CMakeFiles\myplayerstage.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerstage.dir\stage
+
+build CMakeFiles/myplayerstage.dir/stage/stage_jni.cpp.o: CXX_COMPILER__myplayerstage_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/stage/stage_jni.cpp || cmake_object_order_depends_target_myplayerstage
+  DEFINES = -Dmyplayerstage_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerstage.dir\stage\stage_jni.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -ffp-contract=fast -Wall -fvisibility=hidden -std=c++17
+  OBJECT_DIR = CMakeFiles\myplayerstage.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerstage.dir\stage
+
+
+# =============================================================================
+# Link build statements for SHARED_LIBRARY target myplayerstage
+
+
+#############################################
+# Link the shared library E:\MyPlayer\MyPlayer_TV\app\build\intermediates\cxx\RelWithDebInfo\5p40d6tc\obj\armeabi-v7a\libmyplayerstage.so
+
+build E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/libmyplayerstage.so: CXX_SHARED_LIBRARY_LINKER__myplayerstage_RelWithDebInfo CMakeFiles/myplayerstage.dir/stage/splitter.cpp.o CMakeFiles/myplayerstage.dir/stage/hrtf.cpp.o CMakeFiles/myplayerstage.dir/stage/tail.cpp.o CMakeFiles/myplayerstage.dir/stage/engine.cpp.o CMakeFiles/myplayerstage.dir/stage/stage_jni.cpp.o
+  LANGUAGE_COMPILE_FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG
+  LINK_FLAGS = -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments  -Wl,--gc-sections   -Wl,-z,max-page-size=16384
+  LINK_LIBRARIES = -latomic -lm
+  OBJECT_DIR = CMakeFiles\myplayerstage.dir
+  POST_BUILD = cd .
+  PRE_LINK = cd .
+  SONAME = libmyplayerstage.so
+  SONAME_FLAG = -Wl,-soname,
+  TARGET_FILE = E:\MyPlayer\MyPlayer_TV\app\build\intermediates\cxx\RelWithDebInfo\5p40d6tc\obj\armeabi-v7a\libmyplayerstage.so
+  TARGET_PDB = myplayerstage.so.dbg
+
+# =============================================================================
+# Object build statements for STATIC_LIBRARY target jamesdsp_eel2
+
+
+#############################################
+# Order-only phony target for jamesdsp_eel2
+
+build cmake_object_order_depends_target_jamesdsp_eel2: phony || CMakeFiles/jamesdsp_eel2.dir
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/cpthread.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/cpthread.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\cpthread.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/fft.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/fft.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\fft.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/nseel-compiler.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/nseel-compiler.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\nseel-compiler.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/nseel-ram.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/nseel-ram.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\nseel-ram.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/FFTConvolver.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/FFTConvolver.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\FFTConvolver.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/FilterDesign/cos_fib_paraunitary.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/FilterDesign/cos_fib_paraunitary.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\FilterDesign\cos_fib_paraunitary.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\FilterDesign
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/FilterDesign/eqnerror.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/FilterDesign/eqnerror.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\FilterDesign\eqnerror.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\FilterDesign
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/FilterDesign/firls.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/FilterDesign/firls.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\FilterDesign\firls.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\FilterDesign
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/FilterDesign/generalFdesign.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/FilterDesign/generalFdesign.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\FilterDesign\generalFdesign.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\FilterDesign
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/FilterDesign/polyphaseASRC.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/FilterDesign/polyphaseASRC.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\FilterDesign\polyphaseASRC.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\FilterDesign
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/FilterDesign/polyphaseFilterbank.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/FilterDesign/polyphaseFilterbank.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\FilterDesign\polyphaseFilterbank.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\FilterDesign
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/atox.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/atox.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\atox.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/constant.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/constant.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\constant.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxaop.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/cxaop.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\cxaop.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxbasic.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/cxbasic.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\cxbasic.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxconstant.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/cxconstant.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\cxconstant.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxconvf.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/cxconvf.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\cxconvf.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxexp.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/cxexp.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\cxexp.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxhypb.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/cxhypb.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\cxhypb.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxidiv.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/cxidiv.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\cxidiv.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxpow.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/cxpow.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\cxpow.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxprcmp.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/cxprcmp.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\cxprcmp.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxtrig.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/cxtrig.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\cxtrig.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/hpaconf.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/hpaconf.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\hpaconf.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/prcxpr.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/prcxpr.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\prcxpr.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/print.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/print.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\print.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/prxpr.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/prxpr.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\prxpr.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/sfmod.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/sfmod.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\sfmod.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/shift.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/shift.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\shift.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xadd.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xadd.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xadd.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xchcof.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xchcof.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xchcof.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xdiv.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xdiv.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xdiv.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xevtch.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xevtch.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xevtch.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xexp.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xexp.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xexp.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xfmod.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xfmod.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xfmod.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xfrac.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xfrac.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xfrac.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xhypb.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xhypb.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xhypb.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xivhypb.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xivhypb.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xivhypb.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xivtrg.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xivtrg.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xivtrg.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xlog.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xlog.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xlog.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xmul.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xmul.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xmul.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xneg.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xneg.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xneg.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xprcmp.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xprcmp.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xprcmp.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xpwr.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xpwr.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xpwr.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xsigerr.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xsigerr.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xsigerr.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xsqrt.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xsqrt.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xsqrt.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xtodbl.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xtodbl.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xtodbl.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xtoflt.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xtoflt.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xtoflt.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xtrig.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/HPFloat/xtrig.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat\xtrig.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\HPFloat
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/MersenneTwister.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/MersenneTwister.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\MersenneTwister.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/SolveLinearSystem/inv.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/SolveLinearSystem/inv.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\SolveLinearSystem\inv.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\SolveLinearSystem
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/SolveLinearSystem/mldivide.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/SolveLinearSystem/mldivide.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\SolveLinearSystem\mldivide.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\SolveLinearSystem
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/SolveLinearSystem/mrdivide.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/SolveLinearSystem/mrdivide.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\SolveLinearSystem\mrdivide.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\SolveLinearSystem
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/SolveLinearSystem/pinv.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/SolveLinearSystem/pinv.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\SolveLinearSystem\pinv.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\SolveLinearSystem
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/SolveLinearSystem/qr_fact.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/SolveLinearSystem/qr_fact.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\SolveLinearSystem\qr_fact.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\SolveLinearSystem
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/codelet.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/codelet.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\codelet.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/cpoly.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/cpoly.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\cpoly.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/libsamplerate/samplerate.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/libsamplerate/samplerate.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\libsamplerate\samplerate.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\libsamplerate
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/libsamplerate/src_linear.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/libsamplerate/src_linear.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\libsamplerate\src_linear.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\libsamplerate
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/libsamplerate/src_sinc.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/libsamplerate/src_sinc.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\libsamplerate\src_sinc.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\libsamplerate
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/quadprog.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/quadprog.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\quadprog.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/solvopt.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/numericSys/solvopt.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys\solvopt.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\numericSys
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/s_str.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/s_str.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\s_str.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2
+
+build CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/y.tab.c.o: C_COMPILER__jamesdsp_eel2_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2/y.tab.c || cmake_object_order_depends_target_jamesdsp_eel2
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX
+  DEP_FILE = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2\y.tab.c.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG -fPIC -std=gnu11 -O2 -w -fPIC -fvisibility=hidden -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types -Wno-error=implicit-int
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  OBJECT_FILE_DIR = CMakeFiles\jamesdsp_eel2.dir\third_party\jamesdsp_eel2
+
+
+# =============================================================================
+# Link build statements for STATIC_LIBRARY target jamesdsp_eel2
+
+
+#############################################
+# Link the static library libjamesdsp_eel2.a
+
+build libjamesdsp_eel2.a: C_STATIC_LIBRARY_LINKER__jamesdsp_eel2_RelWithDebInfo CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/cpthread.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/fft.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/nseel-compiler.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/nseel-ram.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/FFTConvolver.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/FilterDesign/cos_fib_paraunitary.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/FilterDesign/eqnerror.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/FilterDesign/firls.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/FilterDesign/generalFdesign.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/FilterDesign/polyphaseASRC.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/FilterDesign/polyphaseFilterbank.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/atox.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/constant.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxaop.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxbasic.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxconstant.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxconvf.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxexp.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxhypb.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxidiv.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxpow.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxprcmp.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/cxtrig.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/hpaconf.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/prcxpr.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/print.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/prxpr.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/sfmod.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/shift.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xadd.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xchcof.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xdiv.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xevtch.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xexp.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xfmod.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xfrac.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xhypb.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xivhypb.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xivtrg.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xlog.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xmul.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xneg.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xprcmp.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xpwr.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xsigerr.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xsqrt.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xtodbl.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xtoflt.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/HPFloat/xtrig.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/MersenneTwister.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/SolveLinearSystem/inv.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/SolveLinearSystem/mldivide.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/SolveLinearSystem/mrdivide.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/SolveLinearSystem/pinv.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/SolveLinearSystem/qr_fact.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/codelet.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/cpoly.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/libsamplerate/samplerate.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/libsamplerate/src_linear.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/libsamplerate/src_sinc.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/quadprog.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/numericSys/solvopt.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/s_str.c.o CMakeFiles/jamesdsp_eel2.dir/third_party/jamesdsp_eel2/y.tab.c.o
+  LANGUAGE_COMPILE_FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -O2 -g -DNDEBUG
+  OBJECT_DIR = CMakeFiles\jamesdsp_eel2.dir
+  POST_BUILD = cd .
+  PRE_LINK = cd .
+  TARGET_FILE = libjamesdsp_eel2.a
+  TARGET_PDB = jamesdsp_eel2.a.dbg
+
+# =============================================================================
+# Object build statements for SHARED_LIBRARY target myplayerfx
+
+
+#############################################
+# Order-only phony target for myplayerfx
+
+build cmake_object_order_depends_target_myplayerfx: phony || cmake_object_order_depends_target_jamesdsp_eel2
+
+build CMakeFiles/myplayerfx.dir/fx/engine.cpp.o: CXX_COMPILER__myplayerfx_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx/engine.cpp || cmake_object_order_depends_target_myplayerfx
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX -Dmyplayerfx_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerfx.dir\fx\engine.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -ffp-contract=fast -Wall -fvisibility=hidden -std=c++17
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\myplayerfx.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerfx.dir\fx
+
+build CMakeFiles/myplayerfx.dir/fx/engine_build.cpp.o: CXX_COMPILER__myplayerfx_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx/engine_build.cpp || cmake_object_order_depends_target_myplayerfx
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX -Dmyplayerfx_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerfx.dir\fx\engine_build.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -ffp-contract=fast -Wall -fvisibility=hidden -std=c++17
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\myplayerfx.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerfx.dir\fx
+
+build CMakeFiles/myplayerfx.dir/fx/model.cpp.o: CXX_COMPILER__myplayerfx_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx/model.cpp || cmake_object_order_depends_target_myplayerfx
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX -Dmyplayerfx_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerfx.dir\fx\model.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -ffp-contract=fast -Wall -fvisibility=hidden -std=c++17
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\myplayerfx.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerfx.dir\fx
+
+build CMakeFiles/myplayerfx.dir/fx/liveprog.cpp.o: CXX_COMPILER__myplayerfx_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx/liveprog.cpp || cmake_object_order_depends_target_myplayerfx
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX -Dmyplayerfx_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerfx.dir\fx\liveprog.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -ffp-contract=fast -Wall -fvisibility=hidden -std=c++17
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\myplayerfx.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerfx.dir\fx
+
+build CMakeFiles/myplayerfx.dir/fx/native_plugin.cpp.o: CXX_COMPILER__myplayerfx_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx/native_plugin.cpp || cmake_object_order_depends_target_myplayerfx
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX -Dmyplayerfx_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerfx.dir\fx\native_plugin.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -ffp-contract=fast -Wall -fvisibility=hidden -std=c++17
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\myplayerfx.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerfx.dir\fx
+
+build CMakeFiles/myplayerfx.dir/fx/tail.cpp.o: CXX_COMPILER__myplayerfx_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx/tail.cpp || cmake_object_order_depends_target_myplayerfx
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX -Dmyplayerfx_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerfx.dir\fx\tail.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -ffp-contract=fast -Wall -fvisibility=hidden -std=c++17
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\myplayerfx.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerfx.dir\fx
+
+build CMakeFiles/myplayerfx.dir/fx/fx_jni.cpp.o: CXX_COMPILER__myplayerfx_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx/fx_jni.cpp || cmake_object_order_depends_target_myplayerfx
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX -Dmyplayerfx_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerfx.dir\fx\fx_jni.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -ffp-contract=fast -Wall -fvisibility=hidden -std=c++17
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\myplayerfx.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerfx.dir\fx
+
+build CMakeFiles/myplayerfx.dir/fx/plugins/builtin.cpp.o: CXX_COMPILER__myplayerfx_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx/plugins/builtin.cpp || cmake_object_order_depends_target_myplayerfx
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX -Dmyplayerfx_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerfx.dir\fx\plugins\builtin.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -ffp-contract=fast -Wall -fvisibility=hidden -std=c++17
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\myplayerfx.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerfx.dir\fx\plugins
+
+build CMakeFiles/myplayerfx.dir/fx/reverb/progenitor.cpp.o: CXX_COMPILER__myplayerfx_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx/reverb/progenitor.cpp || cmake_object_order_depends_target_myplayerfx
+  DEFINES = -DCUSTOM_CMD -DMOCHY_EEL_SANDBOX -Dmyplayerfx_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerfx.dir\fx\reverb\progenitor.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -ffp-contract=fast -Wall -fvisibility=hidden -std=c++17
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/fx -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/third_party/jamesdsp_eel2
+  OBJECT_DIR = CMakeFiles\myplayerfx.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerfx.dir\fx\reverb
+
+
+# =============================================================================
+# Link build statements for SHARED_LIBRARY target myplayerfx
+
+
+#############################################
+# Link the shared library E:\MyPlayer\MyPlayer_TV\app\build\intermediates\cxx\RelWithDebInfo\5p40d6tc\obj\armeabi-v7a\libmyplayerfx.so
+
+build E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/libmyplayerfx.so: CXX_SHARED_LIBRARY_LINKER__myplayerfx_RelWithDebInfo CMakeFiles/myplayerfx.dir/fx/engine.cpp.o CMakeFiles/myplayerfx.dir/fx/engine_build.cpp.o CMakeFiles/myplayerfx.dir/fx/model.cpp.o CMakeFiles/myplayerfx.dir/fx/liveprog.cpp.o CMakeFiles/myplayerfx.dir/fx/native_plugin.cpp.o CMakeFiles/myplayerfx.dir/fx/tail.cpp.o CMakeFiles/myplayerfx.dir/fx/fx_jni.cpp.o CMakeFiles/myplayerfx.dir/fx/plugins/builtin.cpp.o CMakeFiles/myplayerfx.dir/fx/reverb/progenitor.cpp.o | libjamesdsp_eel2.a || libjamesdsp_eel2.a
+  LANGUAGE_COMPILE_FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG
+  LINK_FLAGS = -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments  -Wl,--gc-sections   -Wl,-z,max-page-size=16384
+  LINK_LIBRARIES = libjamesdsp_eel2.a  -llog  -ldl  -latomic -lm
+  OBJECT_DIR = CMakeFiles\myplayerfx.dir
+  POST_BUILD = cd .
+  PRE_LINK = cd .
+  SONAME = libmyplayerfx.so
+  SONAME_FLAG = -Wl,-soname,
+  TARGET_FILE = E:\MyPlayer\MyPlayer_TV\app\build\intermediates\cxx\RelWithDebInfo\5p40d6tc\obj\armeabi-v7a\libmyplayerfx.so
+  TARGET_PDB = myplayerfx.so.dbg
+
+# =============================================================================
+# Object build statements for SHARED_LIBRARY target myplayerusb
+
+
+#############################################
+# Order-only phony target for myplayerusb
+
+build cmake_object_order_depends_target_myplayerusb: phony || CMakeFiles/myplayerusb.dir
+
+build CMakeFiles/myplayerusb.dir/usb/usb_io_usbfs.cpp.o: CXX_COMPILER__myplayerusb_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/usb/usb_io_usbfs.cpp || cmake_object_order_depends_target_myplayerusb
+  DEFINES = -Dmyplayerusb_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerusb.dir\usb\usb_io_usbfs.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -Wall -fvisibility=hidden -std=c++17
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/usb
+  OBJECT_DIR = CMakeFiles\myplayerusb.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerusb.dir\usb
+
+build CMakeFiles/myplayerusb.dir/usb/usb_pass.cpp.o: CXX_COMPILER__myplayerusb_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/usb/usb_pass.cpp || cmake_object_order_depends_target_myplayerusb
+  DEFINES = -Dmyplayerusb_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerusb.dir\usb\usb_pass.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -Wall -fvisibility=hidden -std=c++17
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/usb
+  OBJECT_DIR = CMakeFiles\myplayerusb.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerusb.dir\usb
+
+build CMakeFiles/myplayerusb.dir/usb/exclusive_pass.cpp.o: CXX_COMPILER__myplayerusb_RelWithDebInfo E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/usb/exclusive_pass.cpp || cmake_object_order_depends_target_myplayerusb
+  DEFINES = -Dmyplayerusb_EXPORTS
+  DEP_FILE = CMakeFiles\myplayerusb.dir\usb\exclusive_pass.cpp.o.d
+  FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG -fPIC -O3 -Wall -fvisibility=hidden -std=c++17
+  INCLUDES = -IE:/MyPlayer/MyPlayer_TV/app/src/main/cpp/usb
+  OBJECT_DIR = CMakeFiles\myplayerusb.dir
+  OBJECT_FILE_DIR = CMakeFiles\myplayerusb.dir\usb
+
+
+# =============================================================================
+# Link build statements for SHARED_LIBRARY target myplayerusb
+
+
+#############################################
+# Link the shared library E:\MyPlayer\MyPlayer_TV\app\build\intermediates\cxx\RelWithDebInfo\5p40d6tc\obj\armeabi-v7a\libmyplayerusb.so
+
+build E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/libmyplayerusb.so: CXX_SHARED_LIBRARY_LINKER__myplayerusb_RelWithDebInfo CMakeFiles/myplayerusb.dir/usb/usb_io_usbfs.cpp.o CMakeFiles/myplayerusb.dir/usb/usb_pass.cpp.o CMakeFiles/myplayerusb.dir/usb/exclusive_pass.cpp.o
+  LANGUAGE_COMPILE_FLAGS = -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -O3 -Wall -O2 -g -DNDEBUG
+  LINK_FLAGS = -Wl,--build-id=sha1 -Wl,--no-rosegment -Wl,--no-undefined-version -Wl,--fatal-warnings -Wl,--no-undefined -Qunused-arguments  -Wl,--gc-sections   -Wl,-z,max-page-size=16384
+  LINK_LIBRARIES = -llog  -ldl  -latomic -lm
+  OBJECT_DIR = CMakeFiles\myplayerusb.dir
+  POST_BUILD = cd .
+  PRE_LINK = cd .
+  SONAME = libmyplayerusb.so
+  SONAME_FLAG = -Wl,-soname,
+  TARGET_FILE = E:\MyPlayer\MyPlayer_TV\app\build\intermediates\cxx\RelWithDebInfo\5p40d6tc\obj\armeabi-v7a\libmyplayerusb.so
+  TARGET_PDB = myplayerusb.so.dbg
 
 
 #############################################
@@ -162,13 +921,27 @@ build rebuild_cache: phony CMakeFiles/rebuild_cache.util
 # =============================================================================
 # Target aliases.
 
+build jamesdsp_eel2: phony libjamesdsp_eel2.a
+
 build lastwave_audio_engine: phony E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/liblastwave_audio_engine.so
 
 build liblastwave_audio_engine.so: phony E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/liblastwave_audio_engine.so
 
 build libmyplayer_security.so: phony E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/libmyplayer_security.so
 
+build libmyplayerfx.so: phony E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/libmyplayerfx.so
+
+build libmyplayerstage.so: phony E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/libmyplayerstage.so
+
+build libmyplayerusb.so: phony E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/libmyplayerusb.so
+
 build myplayer_security: phony E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/libmyplayer_security.so
+
+build myplayerfx: phony E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/libmyplayerfx.so
+
+build myplayerstage: phony E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/libmyplayerstage.so
+
+build myplayerusb: phony E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/libmyplayerusb.so
 
 # =============================================================================
 # Folder targets.
@@ -178,23 +951,37 @@ build myplayer_security: phony E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/
 #############################################
 # Folder: E:/MyPlayer/MyPlayer_TV/app/.cxx/RelWithDebInfo/5p40d6tc/armeabi-v7a
 
-build all: phony E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/libmyplayer_security.so E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/liblastwave_audio_engine.so
+build all: phony E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/libmyplayer_security.so E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/liblastwave_audio_engine.so E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/libmyplayerstage.so libjamesdsp_eel2.a E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/libmyplayerfx.so E$:/MyPlayer/MyPlayer_TV/app/build/intermediates/cxx/RelWithDebInfo/5p40d6tc/obj/armeabi-v7a/libmyplayerusb.so
 
 # =============================================================================
 # Built-in targets
 
 
 #############################################
+# Phony target to force glob verification run.
+
+build E$:/MyPlayer/MyPlayer_TV/app/.cxx/RelWithDebInfo/5p40d6tc/armeabi-v7a/CMakeFiles/VerifyGlobs.cmake_force: phony
+
+
+#############################################
+# Re-run CMake to check if globbed directories changed.
+
+build E$:/MyPlayer/MyPlayer_TV/app/.cxx/RelWithDebInfo/5p40d6tc/armeabi-v7a/CMakeFiles/cmake.verify_globs: VERIFY_GLOBS | E$:/MyPlayer/MyPlayer_TV/app/.cxx/RelWithDebInfo/5p40d6tc/armeabi-v7a/CMakeFiles/VerifyGlobs.cmake_force
+  pool = console
+  restat = 1
+
+
+#############################################
 # Re-run CMake if any of its inputs changed.
 
-build build.ninja: RERUN_CMAKE | C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCCompiler.cmake.in C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCCompilerABI.c C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCInformation.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCXXCompiler.cmake.in C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCXXCompilerABI.cpp C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCXXInformation.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCommonLanguageInclude.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCompilerIdDetection.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeDetermineCCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeDetermineCXXCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeDetermineCompileFeatures.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeDetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeDetermineCompilerABI.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeDetermineCompilerId.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeDetermineSystem.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeFindBinUtils.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeGenericSystem.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeInitializeConfigs.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeLanguageInformation.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeParseImplicitIncludeInfo.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeParseImplicitLinkInfo.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeParseLibraryArchitecture.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeSystem.cmake.in C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeSystemSpecificInformation.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeSystemSpecificInitialize.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeTestCCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeTestCXXCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeTestCompilerCommon.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/ADSP-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/ARMCC-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/ARMClang-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/AppleClang-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Borland-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Bruce-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/CMakeCommonCompilerMacros.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang-C.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang-CXX.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang-DetermineCompilerInternal.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang-FindBinUtils.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Comeau-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Compaq-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Compaq-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Cray-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Embarcadero-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Fujitsu-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/FujitsuClang-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/GHS-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/GNU-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/GNU-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/GNU.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/HP-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/HP-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/IAR-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/IBMCPP-C-DetermineVersionInternal.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/IBMCPP-CXX-DetermineVersionInternal.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Intel-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/IntelLLVM-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/MSVC-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/NVHPC-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/NVIDIA-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/OpenWatcom-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/PGI-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/PathScale-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/SCO-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/SDCC-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/SunPro-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/SunPro-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/TI-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/TinyCC-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/VisualAge-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/VisualAge-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Watcom-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/XL-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/XL-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/XLClang-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/XLClang-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/zOS-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/zOS-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Internal/FeatureTesting.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Clang-C.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Clang-CXX.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Clang.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Determine-C.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Determine-CXX.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Determine.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Initialize.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android/Determine-Compiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Linux.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/UnixPaths.cmake C$:/Android/ndk/28.2.13676358/build/cmake/abis.cmake C$:/Android/ndk/28.2.13676358/build/cmake/android-legacy.toolchain.cmake C$:/Android/ndk/28.2.13676358/build/cmake/android.toolchain.cmake C$:/Android/ndk/28.2.13676358/build/cmake/flags.cmake C$:/Android/ndk/28.2.13676358/build/cmake/hooks/pre/Android-Clang.cmake C$:/Android/ndk/28.2.13676358/build/cmake/hooks/pre/Android-Determine.cmake C$:/Android/ndk/28.2.13676358/build/cmake/hooks/pre/Android-Initialize.cmake C$:/Android/ndk/28.2.13676358/build/cmake/hooks/pre/Android.cmake C$:/Android/ndk/28.2.13676358/build/cmake/hooks/pre/Determine-Compiler.cmake C$:/Android/ndk/28.2.13676358/build/cmake/platforms.cmake CMakeCache.txt CMakeFiles/3.22.1-g37088a8-dirty/CMakeCCompiler.cmake CMakeFiles/3.22.1-g37088a8-dirty/CMakeCXXCompiler.cmake CMakeFiles/3.22.1-g37088a8-dirty/CMakeSystem.cmake E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/CMakeLists.txt
+build build.ninja: RERUN_CMAKE E$:/MyPlayer/MyPlayer_TV/app/.cxx/RelWithDebInfo/5p40d6tc/armeabi-v7a/CMakeFiles/cmake.verify_globs | C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCInformation.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCXXInformation.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCommonLanguageInclude.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeGenericSystem.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeInitializeConfigs.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeLanguageInformation.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeSystemSpecificInformation.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeSystemSpecificInitialize.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/CMakeCommonCompilerMacros.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang-C.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang-CXX.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/GNU.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Clang-C.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Clang-CXX.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Clang.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Initialize.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Linux.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/UnixPaths.cmake C$:/Android/ndk/28.2.13676358/build/cmake/abis.cmake C$:/Android/ndk/28.2.13676358/build/cmake/android-legacy.toolchain.cmake C$:/Android/ndk/28.2.13676358/build/cmake/android.toolchain.cmake C$:/Android/ndk/28.2.13676358/build/cmake/flags.cmake C$:/Android/ndk/28.2.13676358/build/cmake/hooks/pre/Android-Clang.cmake C$:/Android/ndk/28.2.13676358/build/cmake/hooks/pre/Android-Initialize.cmake C$:/Android/ndk/28.2.13676358/build/cmake/hooks/pre/Android.cmake C$:/Android/ndk/28.2.13676358/build/cmake/platforms.cmake CMakeCache.txt CMakeFiles/3.22.1-g37088a8-dirty/CMakeCCompiler.cmake CMakeFiles/3.22.1-g37088a8-dirty/CMakeCXXCompiler.cmake CMakeFiles/3.22.1-g37088a8-dirty/CMakeSystem.cmake E$:/MyPlayer/MyPlayer_TV/app/.cxx/RelWithDebInfo/5p40d6tc/armeabi-v7a/CMakeFiles/VerifyGlobs.cmake E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/CMakeLists.txt
   pool = console
 
 
 #############################################
 # A missing CMake input file is not an error.
 
-build C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCCompiler.cmake.in C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCCompilerABI.c C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCInformation.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCXXCompiler.cmake.in C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCXXCompilerABI.cpp C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCXXInformation.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCommonLanguageInclude.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCompilerIdDetection.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeDetermineCCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeDetermineCXXCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeDetermineCompileFeatures.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeDetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeDetermineCompilerABI.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeDetermineCompilerId.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeDetermineSystem.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeFindBinUtils.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeGenericSystem.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeInitializeConfigs.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeLanguageInformation.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeParseImplicitIncludeInfo.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeParseImplicitLinkInfo.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeParseLibraryArchitecture.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeSystem.cmake.in C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeSystemSpecificInformation.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeSystemSpecificInitialize.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeTestCCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeTestCXXCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeTestCompilerCommon.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/ADSP-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/ARMCC-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/ARMClang-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/AppleClang-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Borland-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Bruce-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/CMakeCommonCompilerMacros.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang-C.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang-CXX.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang-DetermineCompilerInternal.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang-FindBinUtils.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Comeau-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Compaq-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Compaq-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Cray-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Embarcadero-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Fujitsu-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/FujitsuClang-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/GHS-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/GNU-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/GNU-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/GNU.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/HP-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/HP-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/IAR-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/IBMCPP-C-DetermineVersionInternal.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/IBMCPP-CXX-DetermineVersionInternal.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Intel-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/IntelLLVM-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/MSVC-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/NVHPC-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/NVIDIA-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/OpenWatcom-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/PGI-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/PathScale-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/SCO-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/SDCC-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/SunPro-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/SunPro-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/TI-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/TinyCC-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/VisualAge-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/VisualAge-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Watcom-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/XL-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/XL-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/XLClang-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/XLClang-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/zOS-C-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/zOS-CXX-DetermineCompiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Internal/FeatureTesting.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Clang-C.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Clang-CXX.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Clang.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Determine-C.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Determine-CXX.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Determine.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Initialize.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android/Determine-Compiler.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Linux.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/UnixPaths.cmake C$:/Android/ndk/28.2.13676358/build/cmake/abis.cmake C$:/Android/ndk/28.2.13676358/build/cmake/android-legacy.toolchain.cmake C$:/Android/ndk/28.2.13676358/build/cmake/android.toolchain.cmake C$:/Android/ndk/28.2.13676358/build/cmake/flags.cmake C$:/Android/ndk/28.2.13676358/build/cmake/hooks/pre/Android-Clang.cmake C$:/Android/ndk/28.2.13676358/build/cmake/hooks/pre/Android-Determine.cmake C$:/Android/ndk/28.2.13676358/build/cmake/hooks/pre/Android-Initialize.cmake C$:/Android/ndk/28.2.13676358/build/cmake/hooks/pre/Android.cmake C$:/Android/ndk/28.2.13676358/build/cmake/hooks/pre/Determine-Compiler.cmake C$:/Android/ndk/28.2.13676358/build/cmake/platforms.cmake CMakeCache.txt CMakeFiles/3.22.1-g37088a8-dirty/CMakeCCompiler.cmake CMakeFiles/3.22.1-g37088a8-dirty/CMakeCXXCompiler.cmake CMakeFiles/3.22.1-g37088a8-dirty/CMakeSystem.cmake E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/CMakeLists.txt: phony
+build C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCInformation.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCXXInformation.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeCommonLanguageInclude.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeGenericSystem.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeInitializeConfigs.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeLanguageInformation.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeSystemSpecificInformation.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/CMakeSystemSpecificInitialize.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/CMakeCommonCompilerMacros.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang-C.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang-CXX.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/Clang.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Compiler/GNU.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Clang-C.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Clang-CXX.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Clang.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android-Initialize.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Android.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/Linux.cmake C$:/Android/cmake/3.22.1/share/cmake-3.22/Modules/Platform/UnixPaths.cmake C$:/Android/ndk/28.2.13676358/build/cmake/abis.cmake C$:/Android/ndk/28.2.13676358/build/cmake/android-legacy.toolchain.cmake C$:/Android/ndk/28.2.13676358/build/cmake/android.toolchain.cmake C$:/Android/ndk/28.2.13676358/build/cmake/flags.cmake C$:/Android/ndk/28.2.13676358/build/cmake/hooks/pre/Android-Clang.cmake C$:/Android/ndk/28.2.13676358/build/cmake/hooks/pre/Android-Initialize.cmake C$:/Android/ndk/28.2.13676358/build/cmake/hooks/pre/Android.cmake C$:/Android/ndk/28.2.13676358/build/cmake/platforms.cmake CMakeCache.txt CMakeFiles/3.22.1-g37088a8-dirty/CMakeCCompiler.cmake CMakeFiles/3.22.1-g37088a8-dirty/CMakeCXXCompiler.cmake CMakeFiles/3.22.1-g37088a8-dirty/CMakeSystem.cmake E$:/MyPlayer/MyPlayer_TV/app/.cxx/RelWithDebInfo/5p40d6tc/armeabi-v7a/CMakeFiles/VerifyGlobs.cmake E$:/MyPlayer/MyPlayer_TV/app/src/main/cpp/CMakeLists.txt: phony
 
 
 #############################################

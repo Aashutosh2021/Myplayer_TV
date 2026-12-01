@@ -1,0 +1,105 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"jsonFile" : "directory-.-Debug-d0094a50bb2071803777.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.10.0"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "myplayer_native_modules",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "jamesdsp_eel2::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-jamesdsp_eel2-Debug-0d3bd572675824845aed.json",
+					"name" : "jamesdsp_eel2",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "lastwave_audio_engine::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-lastwave_audio_engine-Debug-31ac92f267c34c3af0eb.json",
+					"name" : "lastwave_audio_engine",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "myplayer_security::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-myplayer_security-Debug-b1294f7f97c00eaae955.json",
+					"name" : "myplayer_security",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "myplayerfx::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-myplayerfx-Debug-735cf6ac653a1a6cfb87.json",
+					"name" : "myplayerfx",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "myplayerstage::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-myplayerstage-Debug-a359cfabbd232a60860d.json",
+					"name" : "myplayerstage",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "myplayerusb::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-myplayerusb-Debug-0313d7080b7de32e13b8.json",
+					"name" : "myplayerusb",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "E:/MyPlayer/MyPlayer_TV/app/.cxx/Debug/1e1194j3/armeabi-v7a",
+		"source" : "E:/MyPlayer/MyPlayer_TV/app/src/main/cpp"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

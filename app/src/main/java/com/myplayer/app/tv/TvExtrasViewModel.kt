@@ -19,6 +19,7 @@ import com.myplayer.app.playback.BitPerfectUsbController
 import com.myplayer.app.playback.MusicController
 import com.myplayer.app.playback.dsp.AutoEqHeadphoneEntry
 import com.myplayer.app.playback.dsp.AutoEqManager
+import com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge
 import com.myplayer.app.ui.opentune.OpenTuneUiPrefs
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -118,8 +119,29 @@ class TvExtrasViewModel @Inject constructor(
         audioPlaybackStore.setLoudnessMode(mode)
     }
 
-    fun setCrossfade(enabled: Boolean, seconds: Int = audioState.value.crossfadeSeconds) = viewModelScope.launch {
+    fun setCrossfade(enabled: Boolean, seconds: Int = audioState.value.crossfadeSeconds, context: Context? = null) = viewModelScope.launch {
         audioPlaybackStore.setCrossfade(enabled, seconds)
+        MyPlayerAudioFxDspBridge.crossfadeEnabled = enabled
+        MyPlayerAudioFxDspBridge.crossfadeSeconds = seconds.toFloat()
+        context?.let { MyPlayerAudioFxDspBridge.saveFineTune(it) }
+    }
+
+    fun setAutoMixProEnabled(enabled: Boolean) = viewModelScope.launch {
+        audioPlaybackStore.setAutoMixProEnabled(enabled)
+    }
+
+    fun setDolbySurroundAtmosState(enabled: Boolean, context: Context) = viewModelScope.launch {
+        audioPlaybackStore.setDolbySurroundAtmos(enabled)
+        MyPlayerAudioFxDspBridge.dolbySurroundEnabled = enabled
+        MyPlayerAudioFxDspBridge.pushFx()
+        MyPlayerAudioFxDspBridge.saveFineTune(context)
+    }
+
+    fun setSpatialAudioEnabledState(enabled: Boolean, context: Context) = viewModelScope.launch {
+        audioPlaybackStore.setSpatialAudioEnabled(enabled)
+        MyPlayerAudioFxDspBridge.spatialEnabled = enabled
+        MyPlayerAudioFxDspBridge.pushFx()
+        MyPlayerAudioFxDspBridge.saveFineTune(context)
     }
 
     fun setBitPerfect(enabled: Boolean) = viewModelScope.launch {

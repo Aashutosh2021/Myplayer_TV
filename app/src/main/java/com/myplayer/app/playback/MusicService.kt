@@ -32,6 +32,8 @@ import javax.inject.Inject
 class MusicService : MediaSessionService() {
 
     @Inject
+    lateinit var deckFactory: com.myplayer.app.di.MyPlayerDeckFactory
+
     lateinit var player: ExoPlayer
 
     @Inject
@@ -56,6 +58,9 @@ class MusicService : MediaSessionService() {
     lateinit var audioFeatureManagers: AudioFeatureManagers
 
     @Inject
+    lateinit var musicHapticsController: com.myplayer.app.playback.haptics.MusicHapticsController
+
+    @Inject
     lateinit var masterAudioDspProcessor: MasterAudioDspProcessor
     @Inject
     lateinit var cacheDataSourceFactory: androidx.media3.datasource.cache.CacheDataSource.Factory
@@ -65,14 +70,71 @@ class MusicService : MediaSessionService() {
     lateinit var bitPerfectUsbController: BitPerfectUsbController
     @Inject
     lateinit var audioOutputRouterManager: AudioOutputRouterManager
+    @Inject
+    lateinit var audioFx: com.myplayer.app.myplayerfx.AudioFxService
 
     @Volatile private var currentAudioPlaybackState = AudioPlaybackState()
+    @Volatile private var currentAudioConfig: com.myplayer.app.data.preferences.AudioPlaybackConfig? = null
+    @Volatile private var desiredPlaybackParameters = androidx.media3.common.PlaybackParameters.DEFAULT
+
+    private fun isStrictDirectPath(
+        state: AudioPlaybackState,
+        dacConnected: Boolean,
+    ): Boolean {
+        val tier = bitPerfectUsbController.status.value.activeTier
+        return ((state.bitPerfectMode || state.usbExclusiveOutput) && dacConnected) ||
+            (state.internalDirectOutput && tier == UsbOutputTier.AAUDIO_EXCLUSIVE)
+    }
+
+    private fun applyBitPerfectAndFxPolicy(
+        state: AudioPlaybackState,
+        dacConnected: Boolean,
+        loudnessConfig: com.myplayer.app.data.preferences.AudioPlaybackConfig? = currentAudioConfig
+    ) {
+        val isBitPerfect = isStrictDirectPath(state, dacConnected)
+        masterAudioDspProcessor.updateState(state, bitPerfectActive = isBitPerfect)
+        lastWaveDspProcessor.setBitPerfectBypass(isBitPerfect)
+        audioFx.bitPerfectBypass = isBitPerfect
+        musicHapticsController.setUsbExclusiveModeActive(isBitPerfect)
+        audioFx.hardwareVolumeBypass = !state.softwareVolumeUsb && dacConnected
+        val allowSystemFx = state.systemAudioEffects &&
+            !audioOutputRouterManager.isSplitRoutingActive &&
+            !isBitPerfect
+        audioFeatureManagers.toggleSystemAudioEffects(player.audioSessionId, allowSystemFx)
+        if (::player.isInitialized) {
+            runCatching {
+                player.skipSilenceEnabled = if (isBitPerfect) false else (loudnessConfig?.skipSilence ?: false)
+                player.playbackParameters = if (isBitPerfect) {
+                    androidx.media3.common.PlaybackParameters.DEFAULT
+                } else {
+                    desiredPlaybackParameters
+                }
+            }
+        }
+        if (isBitPerfect) {
+            updateLoudnessEnhancer(enabled = false, gainMb = 0)
+            releaseEightDReverb()
+        } else {
+            if (loudnessConfig != null) {
+                updateLoudnessEnhancer(
+                    enabled = loudnessConfig.loudnessNormalize && !audioOutputRouterManager.isSplitRoutingActive,
+                    gainMb = loudnessConfig.loudnessGainMb
+                )
+            }
+            updateEightDReverb(
+                enabled = com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.eightDEnabled,
+                reverbLevel = com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.eightDReverbLevel
+            )
+        }
+    }
 
     private var loudnessEnhancer: android.media.audiofx.LoudnessEnhancer? = null
     private var loudnessSessionId: Int = C.AUDIO_SESSION_ID_UNSET
     // Ported from MyPlayer: keeps the outgoing song's LoudnessEnhancer alive on its own
     // audioSessionId until the crossfade finishes so the outgoing track never drops loudness mid-fade!
     private var fadingLoudnessEnhancer: android.media.audiofx.LoudnessEnhancer? = null
+    private var eightDReverb: android.media.audiofx.PresetReverb? = null
+    private var eightDReverbSessionId: Int = C.AUDIO_SESSION_ID_UNSET
 
     private val serviceScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
 
@@ -89,6 +151,16 @@ class MusicService : MediaSessionService() {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             super.onIsPlayingChanged(isPlaying)
             updateServiceLocks(isPlaying || player.playWhenReady)
+            musicHapticsController.onIsPlayingChanged(isPlaying, player.volume)
+        }
+
+        override fun onPositionDiscontinuity(
+            oldPosition: Player.PositionInfo,
+            newPosition: Player.PositionInfo,
+            reason: Int
+        ) {
+            super.onPositionDiscontinuity(oldPosition, newPosition, reason)
+            musicHapticsController.onPositionDiscontinuity()
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
@@ -98,6 +170,10 @@ class MusicService : MediaSessionService() {
             if (active) {
                 acquireLocks()
             }
+            updateEightDReverb(
+                enabled = com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.eightDEnabled,
+                reverbLevel = com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.eightDReverbLevel
+            )
         }
 
         override fun onRepeatModeChanged(repeatMode: Int) {
@@ -117,14 +193,23 @@ class MusicService : MediaSessionService() {
 
         override fun onAudioSessionIdChanged(audioSessionId: Int) {
             super.onAudioSessionIdChanged(audioSessionId)
+            musicHapticsController.onAudioSessionIdChanged(audioSessionId)
+            val isBitPerfect = (currentAudioPlaybackState.bitPerfectMode || currentAudioPlaybackState.usbExclusiveOutput) &&
+                bitPerfectUsbController.status.value.connected
             val allowSystemFx = currentAudioPlaybackState.systemAudioEffects &&
-                !audioOutputRouterManager.isSplitRoutingActive
+                !audioOutputRouterManager.isSplitRoutingActive &&
+                !isBitPerfect
             audioFeatureManagers.toggleSystemAudioEffects(audioSessionId, allowSystemFx)
+            updateEightDReverb(
+                enabled = com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.eightDEnabled,
+                reverbLevel = com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.eightDReverbLevel
+            )
             serviceScope.launch {
                 val config = audioSettingsRepository.configFlow.firstOrNull()
                 if (config != null) {
+                    currentAudioConfig = config
                     updateLoudnessEnhancer(
-                        enabled = config.loudnessNormalize && !audioOutputRouterManager.isSplitRoutingActive,
+                        enabled = config.loudnessNormalize && !audioOutputRouterManager.isSplitRoutingActive && !isBitPerfect,
                         gainMb = config.loudnessGainMb
                     )
                 }
@@ -152,8 +237,10 @@ class MusicService : MediaSessionService() {
                 incoming.setHandleAudioBecomingNoisy(true)
             }
 
-            // Attach SponsorBlock & AudioOutputRouter to the newly promoted incoming player
+            // Attach SponsorBlock, AudioOutputRouter & BitPerfect USB route to the newly promoted incoming player
             audioOutputRouterManager.attachExoPlayer(incoming, audioAttributes)
+            bitPerfectUsbController.registerPlayer(incoming)
+            musicHapticsController.bindToPlayer(incoming)
             sponsorBlockManager.attachToPlayer(
                 scope = serviceScope,
                 player = incoming,
@@ -165,16 +252,24 @@ class MusicService : MediaSessionService() {
 
             // Open system audio effects & LoudnessEnhancer on the incoming player's audioSessionId
             // while keeping the outgoing player's session alive until it finishes fading out!
+            val isBitPerfect = (currentAudioPlaybackState.bitPerfectMode || currentAudioPlaybackState.usbExclusiveOutput) &&
+                bitPerfectUsbController.status.value.connected
             val allowSystemFx = currentAudioPlaybackState.systemAudioEffects &&
-                !audioOutputRouterManager.isSplitRoutingActive
+                !audioOutputRouterManager.isSplitRoutingActive &&
+                !isBitPerfect
             if (incoming.audioSessionId != C.AUDIO_SESSION_ID_UNSET && incoming.audioSessionId > 0) {
                 audioFeatureManagers.toggleSystemAudioEffects(incoming.audioSessionId, allowSystemFx)
             }
+            updateEightDReverb(
+                enabled = com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.eightDEnabled,
+                reverbLevel = com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.eightDReverbLevel
+            )
             serviceScope.launch {
                 val config = audioSettingsRepository.configFlow.firstOrNull()
                 if (config != null) {
+                    currentAudioConfig = config
                     updateLoudnessEnhancer(
-                        enabled = config.loudnessNormalize && !audioOutputRouterManager.isSplitRoutingActive,
+                        enabled = config.loudnessNormalize && !audioOutputRouterManager.isSplitRoutingActive && !isBitPerfect,
                         gainMb = config.loudnessGainMb
                     )
                 }
@@ -367,6 +462,9 @@ class MusicService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        // Always build a fresh primary ExoPlayer deck for this service lifecycle so
+        // restarting MusicService after onTaskRemoved/Doze never reuses a released singleton!
+        player = deckFactory.createExoPlayerDeck(isPrimary = true)
 
         val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
         wakeLock = powerManager.newWakeLock(
@@ -429,6 +527,7 @@ class MusicService : MediaSessionService() {
         )
 
         player.addListener(servicePlayerListener)
+        musicHapticsController.bindToPlayer(player)
 
         // 1. MyPlayer Smooth Crossfade Engine (synced live with Audio FX Lab & AudioPlaybackStore)
         com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.attachMasterDsp(masterAudioDspProcessor)
@@ -455,14 +554,48 @@ class MusicService : MediaSessionService() {
             }
         )
 
+        // 1b. Keep USB DAC hardware volume bypass and Bit-Perfect FX policy synced on live USB hot-plug/unplug
+        serviceScope.launch {
+            bitPerfectUsbController.status.collect { dacStatus ->
+                applyBitPerfectAndFxPolicy(currentAudioPlaybackState, dacStatus.connected)
+            }
+        }
+        bitPerfectUsbController.onOutputConfigChanged = {
+            serviceScope.launch(Dispatchers.Main.immediate) {
+                if (::player.isInitialized &&
+                    player.currentMediaItem != null &&
+                    player.playbackState == Player.STATE_READY
+                ) {
+                    val pos = player.currentPosition.coerceAtLeast(0L)
+                    val wasPlaying = player.playWhenReady
+                    runCatching {
+                        player.prepare()
+                        player.seekTo(pos)
+                        player.playWhenReady = wasPlaying
+                    }
+                }
+            }
+        }
+
         // 2. Observe Master Audio & Playback Preferences (15-Band EQ, Studio Master Clarity, -14 LUFS, Bit-Perfect)
         serviceScope.launch {
             audioPlaybackStore.stateFlow.collect { state ->
                 currentAudioPlaybackState = state
-                masterAudioDspProcessor.updateState(state)
-                bitPerfectUsbController.setBitPerfectEnabled(state.bitPerfectMode || state.usbExclusiveOutput)
-                val allowSystemFx = state.systemAudioEffects && !audioOutputRouterManager.isSplitRoutingActive
-                audioFeatureManagers.toggleSystemAudioEffects(player.audioSessionId, allowSystemFx)
+                audioFeatureManagers.autoMixProEnabled = state.autoMixProEnabled
+                applyBitPerfectAndFxPolicy(state, bitPerfectUsbController.status.value.connected, currentAudioConfig)
+                musicHapticsController.updateConfig(
+                    com.myplayer.app.playback.haptics.MusicHapticsConfig(
+                        enabled = state.musicHapticsEnabled,
+                        mode = state.musicHapticsMode,
+                        intensity = state.musicHapticsIntensity,
+                    )
+                )
+                bitPerfectUsbController.setBitPerfectEnabled(
+                    enabled = state.bitPerfectMode || state.usbExclusiveOutput,
+                    usbExclusive = state.usbExclusiveOutput,
+                    internalDirect = state.internalDirectOutput,
+                    softwareVolumeUsb = state.softwareVolumeUsb,
+                )
                 if (state.spatialAudioEnabled || state.dolbySurroundAtmos) {
                     com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.spatialEnabled = state.spatialAudioEnabled
                     com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.spatialIsSpeakersMode =
@@ -478,20 +611,36 @@ class MusicService : MediaSessionService() {
         com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.onUpdatePlaybackSpeedPitch = { speed, pitch ->
             serviceScope.launch(Dispatchers.Main.immediate) {
                 try {
-                    val params = androidx.media3.common.PlaybackParameters(speed, pitch)
-                    player.playbackParameters = params
-                    audioFeatureManagers.fadingOutgoingPlayer?.playbackParameters = params
+                    val params = androidx.media3.common.PlaybackParameters(
+                        speed.coerceIn(0.1f, 8.0f),
+                        pitch.coerceIn(0.1f, 8.0f)
+                    )
+                    desiredPlaybackParameters = params
+                    val activeParams = if (isStrictDirectPath(currentAudioPlaybackState, bitPerfectUsbController.status.value.connected)) {
+                        androidx.media3.common.PlaybackParameters.DEFAULT
+                    } else {
+                        params
+                    }
+                    player.playbackParameters = activeParams
+                    audioFeatureManagers.fadingOutgoingPlayer?.playbackParameters = activeParams
                 } catch (e: Exception) {
                     android.util.Log.w("MusicService", "Failed to set playbackParameters", e)
                 }
+            }
+        }
+        com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.onUpdateEightDReverb = { en, lvl ->
+            serviceScope.launch(Dispatchers.Main.immediate) {
+                updateEightDReverb(en, lvl)
             }
         }
 
         // 3. Observe Legacy/Simple Audio Settings (Skip Silence, Clarity Presets, True-Dolby Spatial)
         serviceScope.launch {
             audioSettingsRepository.configFlow.collect { config ->
+                currentAudioConfig = config
+                val isBitPerfect = isStrictDirectPath(currentAudioPlaybackState, bitPerfectUsbController.status.value.connected)
                 try {
-                    player.skipSilenceEnabled = config.skipSilence
+                    player.skipSilenceEnabled = if (isBitPerfect) false else config.skipSilence
                 } catch (e: Exception) {
                     android.util.Log.w("MusicService", "Failed to set skipSilenceEnabled", e)
                 }
@@ -503,7 +652,7 @@ class MusicService : MediaSessionService() {
                 )
 
                 updateLoudnessEnhancer(
-                    enabled = config.loudnessNormalize && !audioOutputRouterManager.isSplitRoutingActive,
+                    enabled = config.loudnessNormalize && !audioOutputRouterManager.isSplitRoutingActive && !isBitPerfect,
                     gainMb = config.loudnessGainMb
                 )
             }
@@ -511,6 +660,18 @@ class MusicService : MediaSessionService() {
     }
 
     private fun updateLoudnessEnhancer(enabled: Boolean, gainMb: Int) {
+        val shouldAttach = enabled && gainMb > 0
+        if (!shouldAttach) {
+            // Release any idle LoudnessEnhancer instead of keeping an unused native AudioEffect
+            // attached to the AudioTrack session (which silently mutes audio on some OEM devices after Doze).
+            runCatching {
+                loudnessEnhancer?.enabled = false
+                loudnessEnhancer?.release()
+            }
+            loudnessEnhancer = null
+            loudnessSessionId = C.AUDIO_SESSION_ID_UNSET
+            return
+        }
         val sessionId = player.audioSessionId
         if (sessionId != C.AUDIO_SESSION_ID_UNSET && sessionId != 0) {
             try {
@@ -527,12 +688,63 @@ class MusicService : MediaSessionService() {
                     loudnessEnhancer = android.media.audiofx.LoudnessEnhancer(sessionId)
                     loudnessSessionId = sessionId
                 }
-                loudnessEnhancer?.setTargetGain(if (enabled) gainMb else 0)
-                loudnessEnhancer?.enabled = enabled
+                loudnessEnhancer?.setTargetGain(gainMb)
+                loudnessEnhancer?.enabled = true
             } catch (e: Exception) {
                 android.util.Log.w("MusicService", "Failed to update LoudnessEnhancer", e)
             }
         }
+    }
+
+    private fun updateEightDReverb(enabled: Boolean, reverbLevel: Float) {
+        val isBitPerfect = (currentAudioPlaybackState.bitPerfectMode || currentAudioPlaybackState.usbExclusiveOutput) &&
+            bitPerfectUsbController.status.value.connected
+        val sessionId = if (::player.isInitialized) player.audioSessionId else C.AUDIO_SESSION_ID_UNSET
+        val playbackState = if (::player.isInitialized) player.playbackState else Player.STATE_IDLE
+        if (!enabled ||
+            reverbLevel <= 0f ||
+            isBitPerfect ||
+            audioOutputRouterManager.isSplitRoutingActive ||
+            playbackState == Player.STATE_IDLE ||
+            playbackState == Player.STATE_ENDED ||
+            sessionId <= 0 ||
+            sessionId == C.AUDIO_SESSION_ID_UNSET
+        ) {
+            releaseEightDReverb()
+            return
+        }
+        try {
+            if (eightDReverb != null && eightDReverbSessionId != sessionId) {
+                releaseEightDReverb()
+            }
+            val reverb = eightDReverb ?: android.media.audiofx.PresetReverb(0, sessionId).also {
+                eightDReverb = it
+                eightDReverbSessionId = sessionId
+            }
+            val targetPreset = when {
+                reverbLevel < 0.4f -> android.media.audiofx.PresetReverb.PRESET_SMALLROOM
+                reverbLevel < 0.75f -> android.media.audiofx.PresetReverb.PRESET_MEDIUMROOM
+                else -> android.media.audiofx.PresetReverb.PRESET_LARGEHALL
+            }
+            if (reverb.preset != targetPreset) {
+                reverb.preset = targetPreset
+            }
+            if (!reverb.enabled) {
+                reverb.enabled = true
+            }
+        } catch (e: Exception) {
+            android.util.Log.w("MusicService", "Failed to update 8D PresetReverb", e)
+            releaseEightDReverb()
+        }
+    }
+
+    private fun releaseEightDReverb() {
+        runCatching {
+            eightDReverb?.enabled = false
+            eightDReverb?.release()
+        }
+        eightDReverb = null
+        eightDReverbSessionId = C.AUDIO_SESSION_ID_UNSET
     }
 
     private fun isTransitionOrRecoveryState(state: PlaybackMachineState): Boolean {
@@ -603,6 +815,10 @@ class MusicService : MediaSessionService() {
     override fun onDestroy() {
         com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.onUpdatePlaybackSpeedPitch = null
         com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.onUpdateCrossfadeConfig = null
+        com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge.onUpdateEightDReverb = null
+        bitPerfectUsbController.onOutputConfigChanged = null
+        bitPerfectUsbController.onServiceDestroyed()
+        releaseEightDReverb()
         releaseLocks()
         try {
             fadingLoudnessEnhancer?.release()
@@ -613,11 +829,15 @@ class MusicService : MediaSessionService() {
         try {
             audioFeatureManagers.release()
         } catch (_: Exception) {}
+        runCatching { musicHapticsController.release() }
         serviceScope.cancel()
         mediaSession?.run {
-            player.release()
             release()
             mediaSession = null
+        }
+        if (::player.isInitialized) {
+            runCatching { player.removeListener(servicePlayerListener) }
+            deckFactory.releaseExoPlayerDeck(player)
         }
         super.onDestroy()
     }

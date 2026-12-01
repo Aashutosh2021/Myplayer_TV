@@ -48,23 +48,23 @@ object WhatsNewRepository {
     fun getCurrentFeatures(): List<WhatsNewFeature> = listOf(
         WhatsNewFeature(
             icon = Icons.Filled.Tv,
-            title = "10-Foot TV UI, D-Pad & Media Controls Upgrade",
-            description = "Smoother D-Pad timeline scrubbing, refined focus rings, Playback Speed & Crossfade controls, and full Explore Moods & Genres browsing on TV."
+            title = "10-Foot TV UI, Speed Dial, Mixes & D-Pad Controls",
+            description = "Added Speed Dial & Made For You mixes on TV Home, 16D Per-Frequency Split, 3D Sims Stage & AutoMix controls in Audio & Settings, and Queue / Signal Path updates."
+        ),
+        WhatsNewFeature(
+            icon = Icons.Filled.Usb,
+            title = "Bit-Perfect USB DAC 96 kHz & Audio FX Pipeline",
+            description = "USB DAC 96 kHz upsampling on online streams, Tiered Direct USB / AAudio Exclusive output, Studio Equalizer anti-clipping, DSD/AIFF & Music Haptics."
         ),
         WhatsNewFeature(
             icon = Icons.Filled.QueueMusic,
-            title = "Separated Normal, YouTube & Spotify Playlists",
-            description = "Custom playlists remain cleanly separated from YouTube Music and Spotify playlists, with music-only YouTube playlist filtering."
+            title = "Separated Playlists, Mix It & Search History",
+            description = "Separated Normal, YouTube & Spotify playlists with Mix It transitions, 50-item Search History with Clear All, and auto-saved search queries."
         ),
         WhatsNewFeature(
             icon = Icons.Filled.Headphones,
             title = "Audio Focus, Screen-Off & Stream Renewal",
-            description = "Synced playback engine reliability fixes with automatic stream URL renewal and improved audio focus handling for uninterrupted TV listening."
-        ),
-        WhatsNewFeature(
-            icon = Icons.Filled.NotificationsActive,
-            title = "TV Push Notifications & Polling Fix",
-            description = "Wired ordered announcement alerts and popups directly into TV MainScreen with throttled polling to prevent HTTP 429 rate-limit errors."
+            description = "Automatic stream URL renewal, audio focus recovery, and throttled remote push notifications without HTTP 429 rate-limit errors."
         )
     )
 }

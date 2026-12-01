@@ -15,11 +15,36 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import com.myplayer.app.R
 import com.myplayer.app.playback.MusicController
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.myplayer.app.ui.components.WhatsNewDialog
 import com.myplayer.app.ui.components.WhatsNewRepository
 import com.myplayer.app.ui.myplayer.MyPlayerRemoteNotificationManager
@@ -54,6 +79,7 @@ class TvMainActivity : ComponentActivity() {
 
     private var voiceQueryState by mutableStateOf<String?>(null)
     private var showWhatsNew by mutableStateOf(false)
+    private var showStartupSplash by mutableStateOf(true)
 
     private val requestNotificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
@@ -85,17 +111,22 @@ class TvMainActivity : ComponentActivity() {
 
         setContent {
             MyPlayerTheme(darkTheme = true) {
-                TvMainScreen(
-                    initialVoiceQuery = voiceQueryState,
-                    onConsumeVoiceQuery = { voiceQueryState = null }
-                )
-                if (showWhatsNew) {
-                    WhatsNewDialog(
-                        onDismiss = {
-                            showWhatsNew = false
-                            WhatsNewRepository.markSeen(this@TvMainActivity)
-                        }
+                Box(modifier = Modifier.fillMaxSize()) {
+                    TvMainScreen(
+                        initialVoiceQuery = voiceQueryState,
+                        onConsumeVoiceQuery = { voiceQueryState = null }
                     )
+                    if (showWhatsNew) {
+                        WhatsNewDialog(
+                            onDismiss = {
+                                showWhatsNew = false
+                                WhatsNewRepository.markSeen(this@TvMainActivity)
+                            }
+                        )
+                    }
+                    if (showStartupSplash) {
+                        TvStartupSplash(onFinished = { showStartupSplash = false })
+                    }
                 }
             }
         }
@@ -149,5 +180,64 @@ class TvMainActivity : ComponentActivity() {
     private fun extractVoiceSearchQuery(intent: Intent?): String? {
         if (intent?.action != MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) return null
         return intent.getStringExtra(SearchManager.QUERY)?.trim()?.takeIf { it.isNotBlank() }
+    }
+}
+
+@Composable
+private fun TvStartupSplash(onFinished: () -> Unit) {
+    val badgeScale = remember { Animatable(0.72f) }
+    val badgeAlpha = remember { Animatable(0f) }
+    val ringScale = remember { Animatable(1f) }
+    val ringAlpha = remember { Animatable(0f) }
+    val overlayAlpha = remember { Animatable(1f) }
+
+    LaunchedEffect(Unit) {
+        launch {
+            badgeAlpha.animateTo(1f, tween(durationMillis = 260, easing = FastOutSlowInEasing))
+        }
+        badgeScale.animateTo(1f, tween(durationMillis = 360, easing = FastOutSlowInEasing))
+
+        delay(40L)
+        launch {
+            ringAlpha.snapTo(0.55f)
+            ringAlpha.animateTo(0f, tween(durationMillis = 620, easing = FastOutSlowInEasing))
+        }
+        ringScale.animateTo(2.15f, tween(durationMillis = 620, easing = FastOutSlowInEasing))
+
+        delay(140L)
+        overlayAlpha.animateTo(0f, tween(durationMillis = 260, easing = FastOutSlowInEasing))
+        onFinished()
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .alpha(overlayAlpha.value)
+            .background(Color.Black),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(116.dp)
+                .scale(ringScale.value)
+                .alpha(ringAlpha.value)
+                .border(width = 2.dp, color = Color.White, shape = CircleShape)
+        )
+        Box(
+            modifier = Modifier
+                .size(116.dp)
+                .scale(badgeScale.value)
+                .alpha(badgeAlpha.value)
+                .clip(CircleShape)
+                .background(Color.White),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.inside_logo),
+                contentDescription = "MyPlayer",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(72.dp)
+            )
+        }
     }
 }

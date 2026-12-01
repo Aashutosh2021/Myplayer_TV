@@ -239,7 +239,7 @@ fun TvNowPlayingScreen(
                         onClick = { showSignalPath = true },
                         shape = RoundedCornerShape(50),
                         focusedScale = 1.05f,
-                        containerColor = if (audioQuality.isLossless) TvAccentGreen.copy(alpha = 0.25f) else TvAccentPurple.copy(alpha = 0.28f),
+                        containerColor = if (audioQuality.isLossless || usbStatus.bitPerfectActive) TvAccentGreen.copy(alpha = 0.25f) else TvAccentPurple.copy(alpha = 0.28f),
                         focusedContainerColor = TvAccentPurple
                     ) {
                         Row(
@@ -248,8 +248,12 @@ fun TvNowPlayingScreen(
                         ) {
                             Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(6.dp))
+                            val usbBadge = if (usbStatus.connected && usbStatus.activeSampleRateHz > 0) {
+                                val khz = usbStatus.activeSampleRateHz / 1000
+                                " • USB $khz kHz"
+                            } else ""
                             Text(
-                                text = "${audioQuality.displayBadge} • Signal Path",
+                                text = "${audioQuality.displayBadge}$usbBadge • Signal Path",
                                 color = Color.White,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.ExtraBold

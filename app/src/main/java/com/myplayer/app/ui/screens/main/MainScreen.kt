@@ -92,9 +92,8 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
     val displayArtist = currentSong?.artist ?: currentOnlineSong?.artist
     val displayArt = currentSong?.albumArt ?: currentOnlineSong?.thumbnailUrl
 
-    // Firebase Remote Notifications auto-polling & runtime permission request
+    // Firebase Remote Notifications auto-polling
     LaunchedEffect(Unit) {
-        com.myplayer.app.ui.myplayer.MyPlayerRemoteNotificationManager.requestNotificationPermissionIfNeeded(context as? android.app.Activity)
         com.myplayer.app.ui.myplayer.MyPlayerRemoteNotificationManager.startAutoPolling(context)
     }
 
@@ -205,10 +204,10 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
         com.myplayer.app.ui.myplayer.MyPlayerRemoteNotificationPopupDialog(
             notification = remoteNotif,
             onDismiss = {
-                com.myplayer.app.ui.myplayer.MyPlayerRemoteNotificationManager.dismissActivePopup()
+                com.myplayer.app.ui.myplayer.MyPlayerRemoteNotificationManager.dismissActivePopup(context)
             },
             onNavigateToSettings = {
-                com.myplayer.app.ui.myplayer.MyPlayerRemoteNotificationManager.dismissActivePopup()
+                com.myplayer.app.ui.myplayer.MyPlayerRemoteNotificationManager.dismissActivePopup(context)
                 navigateToBottomTab(Screen.Settings.route)
             }
         )
@@ -371,6 +370,7 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                         navController.navigate("playlist_detail/$playlistId") { launchSingleTop = true }
                     },
                     onPlaySong = { songs, index ->
+                        viewModel.setPlaylistMixContext(null, false)
                         viewModel.playPlaylist(songs, index)
                         navController.navigate(Screen.NowPlaying.route) { launchSingleTop = true }
                     },
@@ -433,6 +433,7 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                 val isDownloaded by viewModel.isCurrentSongDownloaded.collectAsStateWithLifecycle()
                 val isDownloading by viewModel.isCurrentSongDownloading.collectAsStateWithLifecycle()
                 val currentAudioQuality by viewModel.currentAudioQuality.collectAsStateWithLifecycle()
+                val automixTelemetry by viewModel.automixTelemetry.collectAsStateWithLifecycle()
                 val positionState = viewModel.currentPosition.collectAsStateWithLifecycle()
                 val queue by viewModel.playbackQueue.collectAsStateWithLifecycle()
                 NowPlayingScreen(
@@ -444,6 +445,7 @@ fun MainScreen(viewModel: MainViewModel = hiltViewModel()) {
                     onRemoveDownloadClick = { viewModel.removeCurrentSongDownload() },
                     onExportAudioFileClick = { fmt -> viewModel.exportCurrentSongAsFile(fmt) },
                     audioQuality = currentAudioQuality,
+                    automixTelemetry = automixTelemetry,
                     title = displayTitle,
                     artist = displayArtist,
                     artUri = currentSong?.albumArt ?: currentOnlineSong?.thumbnailUrl,

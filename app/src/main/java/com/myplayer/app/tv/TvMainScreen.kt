@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -384,6 +385,7 @@ private fun TvHomeTab(
 ) {
     val recommendations by homeViewModel.recommendations.collectAsStateWithLifecycle()
     val hotlistSongs by homeViewModel.hotlistSongs.collectAsStateWithLifecycle()
+    val mostPlayed by homeViewModel.mostPlayed.collectAsStateWithLifecycle()
     val recentSongs by homeViewModel.recentSongs.collectAsStateWithLifecycle()
     val favoriteSongs by homeViewModel.favoriteSongs.collectAsStateWithLifecycle()
     val selectedCategory by homeViewModel.selectedCategory.collectAsStateWithLifecycle()
@@ -402,6 +404,42 @@ private fun TvHomeTab(
     }
 
     val quickMoods = listOf("All", "Bollywood", "Punjabi", "Lo-Fi", "Chill", "Workout", "Party", "Romantic")
+
+    val speedDialPool = remember(mostPlayed, favoriteSongs, recentSongs, recommendations, selectedCategory) {
+        if (selectedCategory != "All") emptyList()
+        else {
+            val localCombined = (mostPlayed + favoriteSongs + recentSongs).distinctBy { it.id }
+            val localPairs = localCombined.mapIndexed { idx, s ->
+                Triple(s.title, s.artist, s.albumArt) to {
+                    homeViewModel.playSong(localCombined, idx)
+                    onOpenNowPlaying()
+                }
+            }
+            val recoPairs = recommendations.mapIndexed { idx, r ->
+                Triple(r.title, r.artist, r.thumbnailUrl) to {
+                    homeViewModel.playRecommendedSongs(recommendations, idx)
+                    onOpenNowPlaying()
+                }
+            }
+            (localPairs + recoPairs)
+                .distinctBy { "${it.first.first.lowercase()}_${it.first.second.lowercase()}" }
+                .take(18)
+        }
+    }
+
+    val mixes = remember(recommendations, hotlistSongs, selectedCategory) {
+        if (selectedCategory != "All") emptyList()
+        else {
+            val pool = (recommendations + hotlistSongs).distinctBy { it.videoId }
+            if (pool.size < 4) emptyList()
+            else listOf(
+                Triple("Daily Mix 1", "MIX 01", pool.take(12)),
+                Triple("Daily Mix 2", "MIX 02", pool.drop(6).take(12).ifEmpty { pool.take(10) }),
+                Triple("Discover Weekly", "DISCOVER", hotlistSongs.take(12).ifEmpty { pool.takeLast(10) }),
+                Triple("Release & Vibe Radar", "RADAR", pool.reversed().take(12))
+            ).filter { it.third.isNotEmpty() }
+        }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -476,6 +514,54 @@ private fun TvHomeTab(
                         accentColor = TvAccentPink,
                         onClick = onOpenHotlist
                     )
+                }
+            }
+        }
+
+        // 2b. Speed Dial Quick Rotation (D-Pad Row)
+        if (speedDialPool.isNotEmpty()) {
+            item {
+                TvSectionHeader(
+                    title = "Speed Dial",
+                    subtitle = "${userName.ifBlank { "Your" }} rotation — jump right back into a track"
+                )
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    itemsIndexed(speedDialPool) { _, (meta, onPlay) ->
+                        val (title, artist, art) = meta
+                        TvPosterCard(
+                            title = title,
+                            subtitle = artist,
+                            artworkUrl = art,
+                            isActive = currentSong?.title == title && currentSong?.artist == artist,
+                            onClick = onPlay
+                        )
+                    }
+                }
+            }
+        }
+
+        // 2c. Made For You Today Mixes (when selectedCategory == "All")
+        if (mixes.isNotEmpty()) {
+            item {
+                TvSectionHeader(
+                    title = "Made For You Today",
+                    subtitle = "Curated mixes built from your listening & 128-D taste profile"
+                )
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    items(mixes, key = { it.first }) { (mixTitle, badge, mixSongs) ->
+                        val lead = mixSongs.first()
+                        val sub = mixSongs.map { it.artist }.distinct().take(3).joinToString(", ")
+                        TvPosterCard(
+                            title = mixTitle,
+                            subtitle = sub,
+                            artworkUrl = lead.thumbnailUrl,
+                            badge = badge,
+                            onClick = {
+                                homeViewModel.playRecommendedSongs(mixSongs, 0)
+                                onOpenNowPlaying()
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -568,11 +654,42 @@ private fun TvSearchAndShazamTab(
     onOpenNowPlaying: () -> Unit
 ) {
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     val query by searchViewModel.query.collectAsStateWithLifecycle()
     val recentSearches by searchViewModel.recentSearches.collectAsStateWithLifecycle(initialValue = emptyList())
     val playedHistory by searchViewModel.playedHistory.collectAsStateWithLifecycle()
     val searchResults = searchViewModel.searchResults.collectAsLazyPagingItems()
     val shazamState by tvExtrasViewModel.shazamState.collectAsStateWithLifecycle()
+    var showClearRecentConfirm by remember { mutableStateOf(false) }
+
+    if (showClearRecentConfirm) {
+        AlertDialog(
+            onDismissRequest = { showClearRecentConfirm = false },
+            containerColor = TvCardBg,
+            titleContentColor = Color.White,
+            textContentColor = Color.White.copy(alpha = 0.8f),
+            title = { Text("Clear Search History?", fontWeight = FontWeight.ExtraBold) },
+            text = { Text("Remove all saved search queries from this TV?") },
+            confirmButton = {
+                TvActionChip(
+                    label = "Clear All",
+                    icon = Icons.Rounded.DeleteSweep,
+                    selected = true,
+                    accentColor = TvAccentPink,
+                    onClick = {
+                        searchViewModel.clearRecentSearches()
+                        showClearRecentConfirm = false
+                    }
+                )
+            },
+            dismissButton = {
+                TvActionChip(
+                    label = "Cancel",
+                    onClick = { showClearRecentConfirm = false }
+                )
+            }
+        )
+    }
 
     val micPermLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -594,7 +711,14 @@ private fun TvSearchAndShazamTab(
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = Color.White) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { searchViewModel.onSearch(query) }),
+                keyboardActions = KeyboardActions(
+                    onSearch = {
+                        if (query.isNotBlank()) {
+                            searchViewModel.onSearch(query)
+                        }
+                        focusManager.clearFocus()
+                    }
+                ),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = Color.White,
                     unfocusedTextColor = Color.White,
@@ -696,7 +820,7 @@ private fun TvSearchAndShazamTab(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(bottom = 14.dp)
             ) {
-                items(recentSearches.take(10)) { item ->
+                items(recentSearches.take(15)) { item ->
                     TvActionChip(
                         label = item.query,
                         icon = Icons.Rounded.History,
@@ -704,6 +828,14 @@ private fun TvSearchAndShazamTab(
                             searchViewModel.onQueryChange(item.query)
                             searchViewModel.onSearch(item.query)
                         }
+                    )
+                }
+                item {
+                    TvActionChip(
+                        label = "Clear History",
+                        icon = Icons.Rounded.DeleteSweep,
+                        accentColor = TvAccentPink,
+                        onClick = { showClearRecentConfirm = true }
                     )
                 }
             }

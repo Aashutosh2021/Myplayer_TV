@@ -52,6 +52,14 @@ import com.myplayer.app.ui.components.MyPlayerInAppUpdateSheet
 import com.myplayer.app.ui.components.WhatsNewDialog
 import com.myplayer.app.ui.components.WhatsNewRepository
 import com.myplayer.app.ui.screens.main.MainScreen
+import com.myplayer.app.ui.theme.AppIconManager
+import com.myplayer.app.ui.theme.AppUiTheme
+import com.myplayer.app.ui.theme.CrimsonCustomPalette
+import com.myplayer.app.ui.theme.CrimsonDayInk
+import com.myplayer.app.ui.theme.CrimsonGold
+import com.myplayer.app.ui.theme.CrimsonHeroRed
+import com.myplayer.app.ui.theme.brutalistShadow
+import com.myplayer.app.ui.theme.themeCircleOrSquare
 import com.myplayer.app.ui.theme.MyPlayerTheme
 import com.myplayer.app.ui.theme.ThemeState
 import dagger.hilt.android.AndroidEntryPoint
@@ -81,10 +89,20 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // 1. Read saved theme synchronously before 1st frame (prevents white flash on startup)
+        // 1. Read saved theme & UI style synchronously before 1st frame (prevents flash on startup)
         val prefs = getSharedPreferences("theme_sync_prefs", MODE_PRIVATE)
-        val initialDark = prefs.getBoolean("dark_mode_enabled", true)
+        val initialUiThemeKey = prefs.getString("app_ui_theme", AppUiTheme.ORIGINAL.key)
+            ?: AppUiTheme.ORIGINAL.key
+        val initialUiTheme = AppUiTheme.fromKey(initialUiThemeKey)
+        val initialDark = if (initialUiTheme == AppUiTheme.CRIMSON_POSTER) {
+            false
+        } else {
+            prefs.getBoolean("dark_mode_enabled", true)
+        }
+        val initialPaletteRaw = prefs.getString("crimson_custom_palette", "") ?: ""
+        ThemeState.uiTheme = initialUiTheme
         ThemeState.isDarkMode = initialDark
+        ThemeState.crimsonPalette = CrimsonCustomPalette.deserialize(initialPaletteRaw)
 
         enableEdgeToEdge()
 
@@ -107,18 +125,34 @@ class MainActivity : ComponentActivity() {
             val dataStoreDark by settingsDataStore.isDarkMode.collectAsStateWithLifecycle(
                 initialValue = initialDark
             )
+            val dataStoreUiThemeKey by settingsDataStore.uiThemeKey.collectAsStateWithLifecycle(
+                initialValue = initialUiThemeKey
+            )
+            val dataStorePaletteRaw by settingsDataStore.crimsonPaletteSerialized.collectAsStateWithLifecycle(
+                initialValue = initialPaletteRaw
+            )
             val savedUserName by settingsDataStore.userName.collectAsStateWithLifecycle(
                 initialValue = ""
             )
 
-            // 2. When DataStore emits a value, keep ThemeState & SharedPreferences synced
-            LaunchedEffect(dataStoreDark) {
-                ThemeState.isDarkMode = dataStoreDark
-                prefs.edit().putBoolean("dark_mode_enabled", dataStoreDark).apply()
+            // 2. When DataStore emits values, keep ThemeState & SharedPreferences synced (no launcher alias toggle so app never restarts)
+            LaunchedEffect(dataStoreDark, dataStoreUiThemeKey) {
+                val resolvedTheme = AppUiTheme.fromKey(dataStoreUiThemeKey)
+                val effectiveDark = if (resolvedTheme == AppUiTheme.CRIMSON_POSTER) false else dataStoreDark
+                ThemeState.uiTheme = resolvedTheme
+                ThemeState.isDarkMode = effectiveDark
+                prefs.edit()
+                    .putString("app_ui_theme", resolvedTheme.key)
+                    .putBoolean("dark_mode_enabled", effectiveDark)
+                    .apply()
+            }
+            LaunchedEffect(dataStorePaletteRaw) {
+                ThemeState.crimsonPalette = CrimsonCustomPalette.deserialize(dataStorePaletteRaw)
+                prefs.edit().putString("crimson_custom_palette", dataStorePaletteRaw).apply()
             }
 
-            // 3. When HomeScreen or SettingsScreen calls ThemeState.toggle() / setDark(),
-            // automatically persist to both SharedPreferences and DataStore!
+            // 3. When HomeScreen or SettingsScreen changes Dark Mode, UI Theme, or Crimson Palette,
+            // automatically persist to both SharedPreferences and DataStore seamlessly in-place!
             DisposableEffect(Unit) {
                 ThemeState.onThemeChanged = { enabled ->
                     prefs.edit().putBoolean("dark_mode_enabled", enabled).apply()
@@ -126,12 +160,30 @@ class MainActivity : ComponentActivity() {
                         settingsDataStore.setDarkMode(enabled)
                     }
                 }
+                ThemeState.onUiThemeChanged = { selectedTheme ->
+                    prefs.edit().putString("app_ui_theme", selectedTheme.key).apply()
+                    scope.launch {
+                        settingsDataStore.setUiThemeKey(selectedTheme.key)
+                    }
+                }
+                ThemeState.onCrimsonPaletteChanged = { palette ->
+                    val raw = palette.serialize()
+                    prefs.edit().putString("crimson_custom_palette", raw).apply()
+                    scope.launch {
+                        settingsDataStore.setCrimsonPaletteSerialized(raw)
+                    }
+                }
                 onDispose {
                     ThemeState.onThemeChanged = null
+                    ThemeState.onUiThemeChanged = null
+                    ThemeState.onCrimsonPaletteChanged = null
                 }
             }
 
-            MyPlayerTheme(darkTheme = ThemeState.isDarkMode) {
+            MyPlayerTheme(
+                darkTheme = ThemeState.isDarkMode,
+                uiTheme = ThemeState.uiTheme
+            ) {
                 if (isTelevisionDevice(this@MainActivity)) {
                     TvMainScreen()
                 } else {
@@ -179,6 +231,9 @@ class MainActivity : ComponentActivity() {
         val ringAlpha = remember { Animatable(0f) }
         val overlayAlpha = remember { Animatable(1f) }
 
+        val splashBg = if (ThemeState.isCrimsonTheme) CrimsonHeroRed else Color.Black
+        val splashRingColor = if (ThemeState.isCrimsonTheme) CrimsonGold else Color.White
+
         LaunchedEffect(Unit) {
             launch {
                 badgeAlpha.animateTo(1f, tween(durationMillis = 260, easing = FastOutSlowInEasing))
@@ -201,23 +256,34 @@ class MainActivity : ComponentActivity() {
             modifier = Modifier
                 .fillMaxSize()
                 .alpha(overlayAlpha.value)
-                .background(Color.Black),
+                .background(splashBg),
             contentAlignment = Alignment.Center
         ) {
+            val splashShape = themeCircleOrSquare()
             Box(
                 modifier = Modifier
                     .size(88.dp)
                     .scale(ringScale.value)
                     .alpha(ringAlpha.value)
-                    .border(width = 1.5.dp, color = Color.White, shape = CircleShape)
+                    .border(
+                        width = if (ThemeState.isCrimsonTheme) 3.dp else 1.5.dp,
+                        color = splashRingColor,
+                        shape = splashShape
+                    )
             )
             Box(
                 modifier = Modifier
                     .size(88.dp)
                     .scale(badgeScale.value)
                     .alpha(badgeAlpha.value)
-                    .clip(CircleShape)
-                    .background(Color.White),
+                    .brutalistShadow(offsetX = 5.dp, offsetY = 5.dp, shadowColor = CrimsonDayInk)
+                    .clip(splashShape)
+                    .background(Color.White)
+                    .then(
+                        if (ThemeState.isCrimsonTheme) {
+                            Modifier.border(width = 2.5.dp, color = CrimsonDayInk, shape = splashShape)
+                        } else Modifier
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
@@ -258,6 +324,16 @@ class MainActivity : ComponentActivity() {
             } catch (e: Exception) {
                 Log.w("MainActivity", "Launch update check failed: ${e.message}")
             }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Sync the launcher icon ONLY when leaving the app to background (never during live foreground switch
+        // or configuration changes). Keeps Original UI <-> Original Icon and Crimson UI <-> Crimson Icon
+        // 100% in sync while guaranteeing zero app close/restart on theme toggle.
+        if (!isChangingConfigurations) {
+            AppIconManager.syncForTheme(applicationContext, ThemeState.uiTheme)
         }
     }
 

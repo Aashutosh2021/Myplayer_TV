@@ -38,7 +38,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.myplayer.app.playback.userErrorMessage
+import androidx.compose.ui.graphics.RectangleShape
 import com.myplayer.app.ui.common.AlbumArtImage
+import com.myplayer.app.ui.theme.CrimsonDayInk
+import com.myplayer.app.ui.theme.CrimsonDaySurface
+import com.myplayer.app.ui.theme.CrimsonHeroRed
+import com.myplayer.app.ui.theme.ThemeState
+import com.myplayer.app.ui.theme.brutalistShadow
 
 val TvAccentPurple = Color(0xFF7C3AED)
 val TvAccentPink = Color(0xFFEC4899)
@@ -103,6 +109,14 @@ fun TvFocusableSurface(
         Modifier
     }
 
+    val isCrimson = ThemeState.isCrimsonTheme
+    val resolvedShape = if (isCrimson) RectangleShape else shape
+    val resolvedBg = if (isCrimson) {
+        if (highlighted) CrimsonHeroRed.copy(alpha = 0.18f) else CrimsonDaySurface
+    } else {
+        bg
+    }
+
     Box(
         modifier = modifier
             .zIndex(if (highlighted) 2f else 0f)
@@ -112,13 +126,20 @@ fun TvFocusableSurface(
             }
             .onFocusChanged { isFocused = it.isFocused || it.hasFocus }
             .then(keyModifier)
-            .clip(shape)
-            .background(bg)
+            .then(if (isCrimson) Modifier.brutalistShadow(offsetX = 4.dp, offsetY = 4.dp) else Modifier)
+            .clip(resolvedShape)
+            .background(resolvedBg)
             .then(
-                if (highlighted && showFocusRing) {
-                    Modifier.border(2.5.dp, Color.White, shape)
+                if (isCrimson) {
+                    if (highlighted && showFocusRing) {
+                        Modifier.border(3.dp, CrimsonHeroRed, resolvedShape)
+                    } else {
+                        Modifier.border(2.dp, CrimsonDayInk, resolvedShape)
+                    }
+                } else if (highlighted && showFocusRing) {
+                    Modifier.border(2.5.dp, Color.White, resolvedShape)
                 } else {
-                    Modifier.border(1.dp, Color.White.copy(alpha = 0.09f), shape)
+                    Modifier.border(1.dp, Color.White.copy(alpha = 0.09f), resolvedShape)
                 }
             )
             .focusable(interactionSource = interactionSource)

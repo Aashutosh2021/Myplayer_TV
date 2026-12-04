@@ -51,9 +51,11 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Equalizer
@@ -146,6 +148,8 @@ import com.myplayer.app.ui.myplayer.MyPlayerAccentGreen
 import com.myplayer.app.ui.myplayer.MyPlayerAudioFxDspBridge
 import com.myplayer.app.ui.myplayer.MyPlayerFunnyVibeCheckSettingsCard
 import com.myplayer.app.ui.myplayer.MyPlayerInteractiveFeatureTour
+import com.myplayer.app.ui.theme.DualUiInteractiveTourOverlay
+import com.myplayer.app.ui.theme.DualUiTourPrefs
 import com.myplayer.app.ui.myplayer.MyPlayerRemoteNotificationManager
 import com.myplayer.app.ui.myplayer.MyPlayerUiStateHolder
 import com.myplayer.app.ui.opentune.OpenTuneAutoEqDialog
@@ -162,8 +166,10 @@ import com.myplayer.app.ui.opentune.OpenTuneSettingRow
 import com.myplayer.app.ui.opentune.OpenTuneSponsorBlockDialog
 import com.myplayer.app.ui.opentune.OpenTuneToggleRow
 import com.myplayer.app.ui.opentune.OpenTuneUiPrefs
+import com.myplayer.app.ui.theme.CrimsonColorCustomizerSection
 import com.myplayer.app.ui.theme.NeonLimePrimary
 import com.myplayer.app.ui.theme.ThemeState
+import com.myplayer.app.ui.theme.UiThemePickerSection
 
 private data class SettingsCategoryMeta(
     val key: String,
@@ -215,7 +221,7 @@ private val SETTINGS_CATEGORY_LIST = listOf(
     SettingsCategoryMeta(
         key = "look",
         title = "Appearance",
-        summary = "Theme (System / Light / Dark), Pure Black OLED, glass blur and colors",
+        summary = "UI Style (Original / Crimson Light-Only), Light & Dark mode, OLED and colors",
         icon = Icons.Filled.Palette
     ),
     SettingsCategoryMeta(
@@ -323,6 +329,7 @@ fun SettingsScreen(
     var showUserManualDialog by remember { mutableStateOf(false) }
     var showDonateDialog by remember { mutableStateOf(false) }
     var showInteractiveTour by remember { mutableStateOf(false) }
+    var showDualUiTour by remember { mutableStateOf(false) }
     var showAudioSettingsDialog by remember { mutableStateOf(false) }
     var showAudioPlaybackScreen by remember { mutableStateOf(false) }
 
@@ -360,6 +367,24 @@ fun SettingsScreen(
                 onFinishTour = {
                     myplayerState.completeFeatureTour()
                     showInteractiveTour = false
+                }
+            )
+        }
+    }
+
+    if (showDualUiTour) {
+        Dialog(
+            onDismissRequest = { /* Strictly click-gated until walkthrough completes */ },
+            properties = DialogProperties(
+                dismissOnBackPress = false,
+                dismissOnClickOutside = false,
+                usePlatformDefaultWidth = false
+            )
+        ) {
+            DualUiInteractiveTourOverlay(
+                onComplete = {
+                    DualUiTourPrefs.markCompleted(context)
+                    showDualUiTour = false
                 }
             )
         }
@@ -1309,23 +1334,84 @@ fun SettingsScreen(
         SearchableSettingEntry(
             categoryKey = "look",
             categoryTitle = "Appearance",
-            groupTitle = "Theme",
-            title = "Theme Mode",
-            summary = if (ThemeState.isDarkMode) "Dark theme active" else "Light theme active",
+            groupTitle = "UI Theme Style",
+            title = "App UI Theme (Original vs Crimson UI)",
+            summary = "Active: ${ThemeState.uiTheme.displayName} • Switch between Original UI and Light-only Neo-Brutalist Crimson UI",
             render = {
                 OpenTuneSettingRow(
-                    title = "Theme",
-                    summary = "Switch between Light and Dark appearance",
-                    icon = Icons.Filled.DarkMode,
+                    title = "UI Theme Style",
+                    summary = "Active: ${ThemeState.uiTheme.displayName} — switches live in-place without restarting",
+                    icon = Icons.Filled.Palette,
                     below = {
-                        OpenTunePillSegmented(
-                            options = listOf(false, true),
-                            selected = ThemeState.isDarkMode,
-                            label = { isDark -> if (isDark) "Dark" else "Light" },
-                            onSelect = { isDark -> ThemeState.setDark(isDark) }
+                        UiThemePickerSection(
+                            selectedTheme = ThemeState.uiTheme,
+                            isDarkMode = ThemeState.effectiveDarkMode,
+                            onSelectTheme = { ThemeState.setUiTheme(it) },
+                            modifier = Modifier.padding(top = 6.dp)
                         )
                     }
                 )
+            }
+        ),
+        SearchableSettingEntry(
+            categoryKey = "look",
+            categoryTitle = "Appearance",
+            groupTitle = "Crimson Colors",
+            title = "Crimson UI Custom Colors (Bands, Navbar & More)",
+            summary = "Customize multi-color poster bands, navbar, active tab, MiniPlayer & canvas colors",
+            render = {
+                if (ThemeState.isCrimsonTheme) {
+                    OpenTuneSettingRow(
+                        title = "Crimson UI Colors",
+                        summary = "Customize multi-color bands, navbar, MiniPlayer & background",
+                        icon = Icons.Filled.ColorLens,
+                        below = {
+                            CrimsonColorCustomizerSection(
+                                modifier = Modifier.padding(top = 8.dp)
+                            )
+                        }
+                    )
+                } else {
+                    OpenTuneSettingRow(
+                        title = "Crimson UI Colors",
+                        summary = "Select Crimson UI above to customize band, navbar & surface colors live",
+                        icon = Icons.Filled.ColorLens
+                    )
+                }
+            }
+        ),
+        SearchableSettingEntry(
+            categoryKey = "look",
+            categoryTitle = "Appearance",
+            groupTitle = "Theme",
+            title = "Theme Mode",
+            summary = when {
+                ThemeState.isCrimsonTheme -> "Light Mode locked (Crimson UI is Light Mode only)"
+                ThemeState.isDarkMode -> "Dark theme active"
+                else -> "Light theme active"
+            },
+            render = {
+                if (ThemeState.isCrimsonTheme) {
+                    OpenTuneSettingRow(
+                        title = "Theme",
+                        summary = "Crimson UI is strictly Light Mode only • Switch to Original UI to use Dark Mode",
+                        icon = Icons.Filled.LightMode
+                    )
+                } else {
+                    OpenTuneSettingRow(
+                        title = "Theme",
+                        summary = "Switch between Light and Dark appearance",
+                        icon = Icons.Filled.DarkMode,
+                        below = {
+                            OpenTunePillSegmented(
+                                options = listOf(false, true),
+                                selected = ThemeState.isDarkMode,
+                                label = { isDark -> if (isDark) "Dark" else "Light" },
+                                onSelect = { isDark -> ThemeState.setDark(isDark) }
+                            )
+                        }
+                    )
+                }
             }
         ),
         SearchableSettingEntry(
@@ -1628,6 +1714,21 @@ fun SettingsScreen(
                     summary = "Complete guide to gestures, audio engine, equalizer, styles & access paths",
                     icon = Icons.AutoMirrored.Filled.MenuBook,
                     onClick = { showUserManualDialog = true }
+                )
+            }
+        ),
+        SearchableSettingEntry(
+            categoryKey = "support",
+            categoryTitle = "Help, Tour & Support",
+            groupTitle = "Guides & interactive tour",
+            title = "v7.2 Dual UI Guided Tour",
+            summary = "Replay the click-through walkthrough for Original UI, Crimson UI & Color Studio",
+            render = {
+                OpenTuneNavRow(
+                    title = "v7.2 Dual UI Guided Tour",
+                    summary = "Step-by-step interactive tour of Original UI, Crimson UI & Color Studio",
+                    icon = Icons.Filled.Palette,
+                    onClick = { showDualUiTour = true }
                 )
             }
         ),
@@ -2153,7 +2254,8 @@ fun SettingsScreen(
                     }
                 } else {
                     // ── Clean OpenTune Categorized Home Mode ──────────────────
-                    SETTINGS_HOME_GROUPS.forEach { (sectionLabel, categoryKeys) ->
+                    val isCrimson = ThemeState.isCrimsonTheme
+                    SETTINGS_HOME_GROUPS.forEachIndexed { groupIdx, (sectionLabel, categoryKeys) ->
                         val cats = categoryKeys.mapNotNull { k ->
                             SETTINGS_CATEGORY_LIST.firstOrNull { it.key == k }
                         }
@@ -2164,6 +2266,9 @@ fun SettingsScreen(
                             OpenTuneGroupCard {
                                 cats.forEachIndexed { idx, cat ->
                                     if (idx > 0) OpenTuneRowDivider()
+                                    val catBlock = if (isCrimson) {
+                                        com.myplayer.app.ui.theme.crimsonPosterBlock(groupIdx + idx)
+                                    } else null
 
                                     val dynamicSummary = when (cat.key) {
                                         "account" -> {
@@ -2187,6 +2292,8 @@ fun SettingsScreen(
                                         title = cat.title,
                                         summary = dynamicSummary,
                                         icon = cat.icon,
+                                        iconBgColor = catBlock?.bg,
+                                        iconTintColor = catBlock?.fg,
                                         dot = (cat.key == "account" && (isYouTubeLoggedIn || isSpotifyLoggedIn)) ||
                                             (cat.key == "about" && MyPlayerRemoteNotificationManager.unreadCount > 0),
                                         onClick = { openCategoryKey = cat.key }

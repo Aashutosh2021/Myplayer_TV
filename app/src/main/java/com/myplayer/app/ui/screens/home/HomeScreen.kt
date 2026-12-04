@@ -115,6 +115,13 @@ import com.myplayer.app.ui.theme.CardBorderOlive
 import com.myplayer.app.ui.theme.NeonLimePrimary
 import com.myplayer.app.ui.theme.SurfaceContainerHigh
 import com.myplayer.app.ui.theme.ThemeState
+import com.myplayer.app.ui.theme.CrimsonDayInk
+import com.myplayer.app.ui.theme.CrimsonGold
+import com.myplayer.app.ui.theme.brutalistShadow
+import com.myplayer.app.ui.theme.crimsonPosterBand
+import com.myplayer.app.ui.theme.crimsonPosterBlock
+import com.myplayer.app.ui.theme.themeCircleOrSquare
+import com.myplayer.app.ui.theme.themeShape
 import com.myplayer.app.ui.theme.bouncyPopClick
 import com.myplayer.app.ui.theme.carouselSlidePop
 import com.myplayer.app.ui.theme.slidePopIn
@@ -398,22 +405,24 @@ fun HomeScreen(
                         }
                     }
                     
-                    // 3. Day / Night Theme Switcher
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), CircleShape)
-                            .clickable { ThemeState.toggle() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = if (ThemeState.isDarkMode) Icons.Filled.LightMode else Icons.Filled.DarkMode,
-                            contentDescription = "Switch Theme",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(19.dp)
-                        )
+                    // 3. Day / Night Theme Switcher (Original UI only — Crimson UI is Light Mode only)
+                    if (!ThemeState.isCrimsonTheme) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), CircleShape)
+                                .clickable { ThemeState.toggle() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = if (ThemeState.isDarkMode) Icons.Filled.LightMode else Icons.Filled.DarkMode,
+                                contentDescription = "Switch Theme",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(19.dp)
+                            )
+                        }
                     }                    
                 }
             }
@@ -422,16 +431,26 @@ fun HomeScreen(
         // ── OpenTune Streak & Quick Stats Pill Row ───────────────────────────
         if (OpenTuneUiPrefs.showStreakPill) {
             item(key = "home_streak_row") {
+                val isCrimsonStreak = ThemeState.isCrimsonTheme
+                val streakBlock = if (isCrimsonStreak) crimsonPosterBlock(3) else null
+                val streakShape = themeShape(18.dp)
                 LazyRow(
-                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = if (isCrimsonStreak) 10.dp else 0.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.padding(bottom = 4.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .crimsonPosterBand(0, topBorder = true, bottomBorder = false)
+                        .padding(bottom = 4.dp)
                 ) {
                     item {
                         Surface(
-                            shape = RoundedCornerShape(18.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                            shape = streakShape,
+                            color = streakBlock?.bg ?: MaterialTheme.colorScheme.surfaceContainerHigh,
+                            border = BorderStroke(
+                                if (isCrimsonStreak) 2.dp else 1.dp,
+                                streakBlock?.border ?: MaterialTheme.colorScheme.outlineVariant
+                            ),
+                            modifier = Modifier.brutalistShadow(offsetX = 3.dp, offsetY = 3.dp)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -441,14 +460,14 @@ fun HomeScreen(
                                 Icon(
                                     imageVector = Icons.Filled.LocalFireDepartment,
                                     contentDescription = null,
-                                    tint = Color(0xFFF97316),
+                                    tint = if (streakBlock != null) streakBlock.fg else Color(0xFFF97316),
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
                                     text = "Daily Listening Streak Active",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface
+                                    color = streakBlock?.fg ?: MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -459,55 +478,82 @@ fun HomeScreen(
 
         // ── Category & Mood Filter Pills ─────────────────────────────────────
         item(key = "home_category_pills") {
+            val isCrimson = ThemeState.isCrimsonTheme
+            val chipShape = themeShape(24.dp)
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 20.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = if (isCrimson) 12.dp else 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(vertical = 8.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .crimsonPosterBand(0, topBorder = false, bottomBorder = true)
             ) {
                 item {
+                    val tasteBlock = if (isCrimson) crimsonPosterBlock(3) else null
                     AssistChip(
                         onClick = { viewModel.openTasteSelector() },
-                        label = { Text("Music Taste", fontWeight = FontWeight.SemiBold) },
+                        label = { Text("Music Taste", fontWeight = if (isCrimson) FontWeight.ExtraBold else FontWeight.SemiBold) },
                         leadingIcon = {
                             Icon(
                                 Icons.Filled.AutoAwesome,
                                 contentDescription = "Customize Music Taste",
-                                tint = NeonLimePrimary,
+                                tint = tasteBlock?.fg ?: NeonLimePrimary,
                                 modifier = Modifier.size(16.dp)
                             )
                         },
                         colors = AssistChipDefaults.assistChipColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            labelColor = MaterialTheme.colorScheme.onSurface
+                            containerColor = tasteBlock?.bg ?: MaterialTheme.colorScheme.surface,
+                            labelColor = tasteBlock?.fg ?: MaterialTheme.colorScheme.onSurface
                         ),
-                        border = BorderStroke(1.dp, CardBorderOlive),
-                        shape = RoundedCornerShape(24.dp)
+                        border = BorderStroke(
+                            if (isCrimson) 2.dp else 1.dp,
+                            tasteBlock?.border ?: CardBorderOlive
+                        ),
+                        shape = chipShape,
+                        modifier = Modifier.brutalistShadow(offsetX = 3.dp, offsetY = 3.dp)
                     )
                 }
 
-                items(categories) { category ->
+                itemsIndexed(categories) { catIdx, category ->
                     val isSelected = category == selectedCategory
+                    val catBlock = if (isCrimson) crimsonPosterBlock(catIdx + 1) else null
                     val pillBg by animateColorAsState(
-                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                        targetValue = when {
+                            catBlock != null && isSelected -> CrimsonGold
+                            catBlock != null -> Color.White
+                            isSelected -> MaterialTheme.colorScheme.primary
+                            else -> MaterialTheme.colorScheme.surface
+                        },
                         label = "pillBg_$category"
                     )
                     val textTint by animateColorAsState(
-                        targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        targetValue = when {
+                            catBlock != null -> CrimsonDayInk
+                            isSelected -> MaterialTheme.colorScheme.onPrimary
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         label = "textTint_$category"
                     )
 
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(24.dp))
+                            .brutalistShadow(offsetX = 3.dp, offsetY = 3.dp)
+                            .clip(chipShape)
                             .background(pillBg)
                             .then(
-                                if (!isSelected) Modifier.border(
-                                    BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                                    RoundedCornerShape(24.dp)
-                                ) else Modifier
+                                when {
+                                    isCrimson -> Modifier.border(
+                                        BorderStroke(2.dp, CrimsonDayInk),
+                                        chipShape
+                                    )
+                                    !isSelected -> Modifier.border(
+                                        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                        chipShape
+                                    )
+                                    else -> Modifier
+                                }
                             )
-                            .clickable { viewModel.selectCategory(category) }
+                            .bouncyPopClick { viewModel.selectCategory(category) }
                             .padding(horizontal = 18.dp, vertical = 9.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -583,58 +629,74 @@ fun HomeScreen(
             // ── 5. MyPlayer Preserved: Jump Back In (Horizontal Scroll) ──────
             if (jumpBackInSongs.isNotEmpty()) {
                 item(key = "jump_back_in_header") {
+                    val isCrimsonJbi = ThemeState.isCrimsonTheme
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 6.dp),
+                            .crimsonPosterBand(4, topBorder = true, bottomBorder = false)
+                            .padding(horizontal = 20.dp, vertical = if (isCrimsonJbi) 12.dp else 6.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = "Jump Back In",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = if (isCrimsonJbi) FontWeight.ExtraBold else FontWeight.Bold
+                            ),
+                            color = if (isCrimsonJbi) Color.White else MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
 
                 item(key = "jump_back_in_row") {
+                    val isCrimsonJbi = ThemeState.isCrimsonTheme
                     val jumpBackInListState = rememberLazyListState()
-                    LazyRow(
-                        state = jumpBackInListState,
-                        contentPadding = PaddingValues(horizontal = 20.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        modifier = Modifier.padding(vertical = 8.dp)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .crimsonPosterBand(4, topBorder = false, bottomBorder = true)
                     ) {
-                        itemsIndexed(jumpBackInSongs, key = { _, song -> song.id }) { index, song ->
-                            JumpBackInCard(
-                                song = song,
-                                isPlaying = currentSong?.id == song.id,
-                                modifier = Modifier.carouselSlidePop(jumpBackInListState, index),
-                                onClick = {
-                                    viewModel.playSong(jumpBackInSongs, index)
-                                    onNavigateToNowPlaying()
-                                }
-                            )
+                        LazyRow(
+                            state = jumpBackInListState,
+                            contentPadding = PaddingValues(horizontal = 20.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.padding(vertical = if (isCrimsonJbi) 12.dp else 8.dp)
+                        ) {
+                            itemsIndexed(jumpBackInSongs, key = { _, song -> song.id }) { index, song ->
+                                JumpBackInCard(
+                                    song = song,
+                                    isPlaying = currentSong?.id == song.id,
+                                    posterBlockIndex = index,
+                                    modifier = Modifier.carouselSlidePop(jumpBackInListState, index),
+                                    onClick = {
+                                        viewModel.playSong(jumpBackInSongs, index)
+                                        onNavigateToNowPlaying()
+                                    }
+                                )
+                            }
                         }
+                        Spacer(Modifier.height(10.dp))
                     }
-                    Spacer(Modifier.height(10.dp))
                 }
             }
 
             // ── 6. MyPlayer Preserved: Your Quick Mixes (2x2 Bento Tiles) ────
             // ── 7. MyPlayer Preserved: Recommended For You Track List ────────
             item(key = "recommended_for_you_header") {
+                val isCrimsonRec = ThemeState.isCrimsonTheme
+                val recBtnBlock = if (isCrimsonRec) crimsonPosterBlock(2) else null
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 8.dp),
+                        .padding(horizontal = 20.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = "Recommended For You",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = if (isCrimsonRec) FontWeight.ExtraBold else FontWeight.Bold
+                        ),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Button(
@@ -648,18 +710,21 @@ fun HomeScreen(
                             }
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurface
+                            containerColor = recBtnBlock?.bg ?: MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = recBtnBlock?.fg ?: MaterialTheme.colorScheme.onSurface
                         ),
-                        shape = RoundedCornerShape(20.dp),
+                        border = recBtnBlock?.let { BorderStroke(2.dp, it.border) },
+                        shape = themeShape(20.dp),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                        modifier = Modifier.height(34.dp)
+                        modifier = Modifier
+                            .height(36.dp)
+                            .brutalistShadow(offsetX = 3.dp, offsetY = 3.dp)
                     ) {
                         Icon(
                             Icons.Filled.PlayArrow,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.onSurface
+                            tint = recBtnBlock?.fg ?: MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(Modifier.width(4.dp))
                         Text("Play all", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -677,6 +742,7 @@ fun HomeScreen(
                         artUri = reco.thumbnailUrl,
                         durationMs = reco.durationMs,
                         isPlaying = isPlaying,
+                        posterBlockIndex = index,
                         modifier = Modifier.padding(horizontal = 12.dp).slidePopIn(index),
                         onClick = {
                             viewModel.playRecommendedSongs(recommendations, index)
@@ -694,6 +760,7 @@ fun HomeScreen(
                         artUri = s.albumArt,
                         durationMs = s.duration,
                         isPlaying = isPlaying,
+                        posterBlockIndex = index,
                         modifier = Modifier.padding(horizontal = 12.dp).slidePopIn(index),
                         onClick = {
                             viewModel.playSong(allSongs, index)
@@ -1300,9 +1367,15 @@ fun AnimatedEqualizerBars(
 private fun JumpBackInCard(
     song: SongEntity,
     isPlaying: Boolean,
+    posterBlockIndex: Int = 0,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val isCrimson = ThemeState.isCrimsonTheme
+    val block = if (isCrimson) crimsonPosterBlock(posterBlockIndex) else null
+    val cardShape = themeShape(16.dp)
+    val playShape = themeCircleOrSquare()
+    val badgeShape = themeShape(12.dp)
     Column(
         modifier = modifier
             .width(144.dp)
@@ -1311,9 +1384,20 @@ private fun JumpBackInCard(
         Box(
             modifier = Modifier
                 .size(144.dp)
-                .shadow(10.dp, RoundedCornerShape(16.dp), spotColor = Color(0x20171C26))
-                .clip(RoundedCornerShape(16.dp))
-                .background(SurfaceContainerHigh),
+                .then(
+                    if (isCrimson) {
+                        Modifier.brutalistShadow(offsetX = 4.dp, offsetY = 4.dp, enabled = true)
+                    } else {
+                        Modifier.shadow(10.dp, cardShape, spotColor = Color(0x20171C26))
+                    }
+                )
+                .clip(cardShape)
+                .background(SurfaceContainerHigh)
+                .then(
+                    if (isCrimson) {
+                        Modifier.border(BorderStroke(2.5.dp, CrimsonDayInk), cardShape)
+                    } else Modifier
+                ),
             contentAlignment = Alignment.Center
         ) {
             AlbumArtImage(
@@ -1321,22 +1405,29 @@ private fun JumpBackInCard(
                 title = song.title,
                 artist = song.artist,
                 size = 144.dp,
-                shape = RoundedCornerShape(16.dp),
+                shape = cardShape,
                 iconSize = 52.dp
             )
 
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .shadow(6.dp, CircleShape, spotColor = Color(0x33000000))
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary),
+                    .then(
+                        if (isCrimson) {
+                            Modifier.brutalistShadow(offsetX = 3.dp, offsetY = 3.dp, enabled = true)
+                        } else {
+                            Modifier.shadow(6.dp, playShape, spotColor = Color(0x33000000))
+                        }
+                    )
+                    .clip(playShape)
+                    .background(if (isCrimson) CrimsonGold else MaterialTheme.colorScheme.primary)
+                    .then(if (isCrimson) Modifier.border(BorderStroke(2.dp, CrimsonDayInk), playShape) else Modifier),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = if (isCrimson) CrimsonDayInk else MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -1345,8 +1436,9 @@ private fun JumpBackInCard(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(8.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f))
+                    .clip(badgeShape)
+                    .background(block?.badgeBg ?: MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f))
+                    .then(if (isCrimson) Modifier.border(BorderStroke(1.5.dp, CrimsonDayInk), badgeShape) else Modifier)
                     .padding(horizontal = 7.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -1354,14 +1446,14 @@ private fun JumpBackInCard(
                 Box(
                     modifier = Modifier
                         .size(6.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFF34D399))
+                        .clip(themeCircleOrSquare())
+                        .background(block?.badgeFg ?: Color(0xFF34D399))
                 )
                 Text(
                     text = "Recent",
                     fontSize = 10.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    fontWeight = if (isCrimson) FontWeight.ExtraBold else FontWeight.Medium,
+                    color = block?.badgeFg ?: MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
         }
@@ -1370,15 +1462,15 @@ private fun JumpBackInCard(
 
         Text(
             text = song.title,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = if (isCrimson) FontWeight.ExtraBold else FontWeight.SemiBold),
+            color = if (isCrimson) Color.White else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
         Text(
             text = song.artist,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (isCrimson) Color.White.copy(alpha = 0.88f) else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -1393,23 +1485,44 @@ private fun StitchTrackRow(
     artUri: String?,
     durationMs: Long,
     isPlaying: Boolean,
+    posterBlockIndex: Int = 0,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val isCrimsonRow = ThemeState.isCrimsonTheme
+    val block = if (isCrimsonRow) crimsonPosterBlock(posterBlockIndex) else null
+    val rowShape = themeShape(14.dp)
+    val artShape = themeShape(10.dp)
+    val rowBg = when {
+        block != null && isPlaying -> block.bg
+        block != null -> Color.White
+        isPlaying -> MaterialTheme.colorScheme.surfaceVariant
+        else -> Color.Transparent
+    }
+    val titleColor = if (block != null && isPlaying) block.fg else MaterialTheme.colorScheme.onSurface
+    val subColor = if (block != null && isPlaying) block.mutedFg else MaterialTheme.colorScheme.onSurfaceVariant
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (isPlaying) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent)
+            .padding(vertical = if (isCrimsonRow) 4.dp else 0.dp)
+            .brutalistShadow(offsetX = 3.dp, offsetY = 3.dp)
+            .clip(rowShape)
+            .background(rowBg)
+            .then(
+                if (isCrimsonRow) {
+                    Modifier.border(BorderStroke(2.dp, CrimsonDayInk), rowShape)
+                } else Modifier
+            )
             .bouncyPopClick(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(48.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerLow),
+                .clip(artShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .then(if (isCrimsonRow) Modifier.border(BorderStroke(1.5.dp, CrimsonDayInk), artShape) else Modifier),
             contentAlignment = Alignment.Center
         ) {
             AlbumArtImage(
@@ -1417,7 +1530,7 @@ private fun StitchTrackRow(
                 title = title,
                 artist = artist,
                 size = 48.dp,
-                shape = RoundedCornerShape(10.dp),
+                shape = artShape,
                 iconSize = 22.dp
             )
 
@@ -1442,7 +1555,7 @@ private fun StitchTrackRow(
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = if (isPlaying) FontWeight.Bold else FontWeight.SemiBold
                     ),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = titleColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -1452,7 +1565,7 @@ private fun StitchTrackRow(
                         modifier = Modifier
                             .size(6.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary)
+                            .background(block?.badgeBg ?: MaterialTheme.colorScheme.primary)
                     )
                 }
             }
@@ -1460,7 +1573,7 @@ private fun StitchTrackRow(
             Text(
                 text = "$artist${if (!album.isNullOrBlank()) " • $album" else ""}",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = subColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1472,7 +1585,7 @@ private fun StitchTrackRow(
             Text(
                 text = String.format("%d:%02d", minutes, seconds),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = subColor,
                 modifier = Modifier.padding(horizontal = 6.dp)
             )
         }
@@ -1484,7 +1597,7 @@ private fun StitchTrackRow(
             Icon(
                 imageVector = Icons.Filled.MoreVert,
                 contentDescription = "More",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = subColor,
                 modifier = Modifier.size(18.dp)
             )
         }

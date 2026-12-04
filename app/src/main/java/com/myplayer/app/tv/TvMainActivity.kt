@@ -49,6 +49,11 @@ import com.myplayer.app.ui.components.WhatsNewDialog
 import com.myplayer.app.ui.components.WhatsNewRepository
 import com.myplayer.app.ui.myplayer.MyPlayerRemoteNotificationManager
 import com.myplayer.app.ui.opentune.OpenTuneUiPrefs
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import com.myplayer.app.data.local.datastore.SettingsDataStore
+import com.myplayer.app.ui.theme.AppUiTheme
+import com.myplayer.app.ui.theme.CrimsonCustomPalette
 import com.myplayer.app.ui.theme.MyPlayerTheme
 import com.myplayer.app.ui.theme.ThemeState
 import dagger.hilt.android.AndroidEntryPoint
@@ -77,6 +82,9 @@ class TvMainActivity : ComponentActivity() {
     @Inject
     lateinit var musicController: MusicController
 
+    @Inject
+    lateinit var settingsDataStore: SettingsDataStore
+
     private var voiceQueryState by mutableStateOf<String?>(null)
     private var showWhatsNew by mutableStateOf(false)
     private var showStartupSplash by mutableStateOf(true)
@@ -90,7 +98,22 @@ class TvMainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        ThemeState.isDarkMode = true
+        val themePrefs = getSharedPreferences("theme_sync_prefs", MODE_PRIVATE)
+        val initialUiThemeKey = themePrefs.getString("app_ui_theme", AppUiTheme.ORIGINAL.key) ?: AppUiTheme.ORIGINAL.key
+        val initialUiTheme = AppUiTheme.fromKey(initialUiThemeKey)
+        val initialPaletteRaw = themePrefs.getString("crimson_custom_palette", "") ?: ""
+        ThemeState.uiTheme = initialUiTheme
+        ThemeState.isDarkMode = initialUiTheme != AppUiTheme.CRIMSON_POSTER
+        ThemeState.crimsonPalette = CrimsonCustomPalette.deserialize(initialPaletteRaw)
+        ThemeState.onUiThemeChanged = { nextTheme ->
+            themePrefs.edit().putString("app_ui_theme", nextTheme.key).apply()
+            lifecycleScope.launch { settingsDataStore.setUiThemeKey(nextTheme.key) }
+        }
+        ThemeState.onCrimsonPaletteChanged = { nextPalette ->
+            val raw = nextPalette.serialize()
+            themePrefs.edit().putString("crimson_custom_palette", raw).apply()
+            lifecycleScope.launch { settingsDataStore.setCrimsonPaletteSerialized(raw) }
+        }
         OpenTuneUiPrefs.load(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
@@ -110,7 +133,21 @@ class TvMainActivity : ComponentActivity() {
         }
 
         setContent {
-            MyPlayerTheme(darkTheme = true) {
+            val savedUiThemeKey by settingsDataStore.uiThemeKey.collectAsStateWithLifecycle(initialValue = initialUiThemeKey)
+            val savedPaletteRaw by settingsDataStore.crimsonPaletteSerialized.collectAsStateWithLifecycle(initialValue = initialPaletteRaw)
+            LaunchedEffect(savedUiThemeKey) {
+                val resolved = AppUiTheme.fromKey(savedUiThemeKey)
+                ThemeState.uiTheme = resolved
+                ThemeState.isDarkMode = resolved != AppUiTheme.CRIMSON_POSTER
+                themePrefs.edit().putString("app_ui_theme", resolved.key).apply()
+            }
+            LaunchedEffect(savedPaletteRaw) {
+                if (savedPaletteRaw.isNotBlank()) {
+                    ThemeState.crimsonPalette = CrimsonCustomPalette.deserialize(savedPaletteRaw)
+                    themePrefs.edit().putString("crimson_custom_palette", savedPaletteRaw).apply()
+                }
+            }
+            MyPlayerTheme(darkTheme = ThemeState.effectiveDarkMode, uiTheme = ThemeState.uiTheme) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     TvMainScreen(
                         initialVoiceQuery = voiceQueryState,

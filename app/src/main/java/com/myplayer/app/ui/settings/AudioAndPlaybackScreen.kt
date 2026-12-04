@@ -1,5 +1,17 @@
 package com.myplayer.app.ui.settings
 
+import androidx.compose.ui.graphics.RectangleShape
+import com.myplayer.app.ui.theme.CrimsonDayBg
+import com.myplayer.app.ui.theme.CrimsonDayInk
+import com.myplayer.app.ui.theme.CrimsonDayMuted
+import com.myplayer.app.ui.theme.CrimsonDaySurface
+import com.myplayer.app.ui.theme.CrimsonDaySurfaceHigh
+import com.myplayer.app.ui.theme.CrimsonGold
+import com.myplayer.app.ui.theme.CrimsonHeroRed
+import com.myplayer.app.ui.theme.ThemeState
+import com.myplayer.app.ui.theme.brutalistShadow
+import com.myplayer.app.ui.theme.themeCircleOrSquare
+import com.myplayer.app.ui.theme.themeShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -274,7 +286,7 @@ fun AudioAndPlaybackScreen(
                     (activeBlockers.isNotEmpty() || state.hasPassBlockersSnapshot)
                 ) {
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = themeShape(14.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         border = BorderStroke(
                             1.dp,
@@ -339,6 +351,84 @@ fun AudioAndPlaybackScreen(
                     checked = state.internalDirectOutput,
                     onCheckedChange = { scope.launch { store.setInternalDirect(it) } }
                 )
+            }
+
+            // 9b. Phone Hi-Res Output Sample Rate
+            item {
+                val selectedPhoneRate = PhoneHiResSampleRate.fromHz(state.phoneHiResSampleRateHz)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .claySurface(borderRadius = 20.dp, backgroundColor = MaterialTheme.colorScheme.surfaceVariant)
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clayConcave(borderRadius = 12.dp, backgroundColor = MaterialTheme.colorScheme.surface),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Default.GraphicEq,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                text = "Phone Hi-Res Output Sample Rate",
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = "${selectedPhoneRate.label} • ${selectedPhoneRate.subtitle}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        PhoneHiResSampleRate.entries.forEach { option ->
+                            val isSelected = option == selectedPhoneRate
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(themeCircleOrSquare())
+                                    .clickable { scope.launch { store.setPhoneHiResSampleRateHz(option.hz) } },
+                                shape = themeCircleOrSquare(),
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                                )
+                            ) {
+                                Text(
+                                    text = option.label,
+                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontSize = 12.sp,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             // 10. Software Volume (USB DAC)
@@ -486,7 +576,7 @@ fun AudioAndPlaybackScreen(
     if (showClarityPresetDialog) {
         Dialog(onDismissRequest = { showClarityPresetDialog = false }) {
             Surface(
-                shape = RoundedCornerShape(24.dp),
+                shape = themeShape(24.dp),
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 6.dp
             ) {
@@ -505,7 +595,7 @@ fun AudioAndPlaybackScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(themeShape(12.dp))
                                 .clickable { scope.launch { store.setClarityOutputPreset(preset) } }
                                 .padding(vertical = 8.dp, horizontal = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -649,7 +739,7 @@ private fun QualityPickerSubScreen(
                                 Modifier.border(
                                     width = 1.5.dp,
                                     color = MaterialTheme.colorScheme.primary,
-                                    shape = RoundedCornerShape(18.dp)
+                                    shape = themeShape(18.dp)
                                 )
                             } else Modifier
                         )
@@ -669,7 +759,7 @@ private fun QualityPickerSubScreen(
                             Surface(
                                 color = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
                                 else MaterialTheme.colorScheme.surfaceContainerHighest,
-                                shape = RoundedCornerShape(6.dp)
+                                shape = themeShape(6.dp)
                             ) {
                                 Text(
                                     tier.badge,
@@ -691,7 +781,7 @@ private fun QualityPickerSubScreen(
                         Box(
                             modifier = Modifier
                                 .size(26.dp)
-                                .clip(CircleShape)
+                                .clip(themeCircleOrSquare())
                                 .background(MaterialTheme.colorScheme.primary),
                             contentAlignment = Alignment.Center
                         ) {
@@ -968,7 +1058,7 @@ private fun MyPlayerVerticalFader(
     ) {
         // Gain value Pill
         Surface(
-            shape = RoundedCornerShape(8.dp),
+            shape = themeShape(8.dp),
             color = when {
                 !enabled -> MaterialTheme.colorScheme.surface
                 gainDb != 0f -> MaterialTheme.colorScheme.primaryContainer
@@ -996,9 +1086,9 @@ private fun MyPlayerVerticalFader(
             modifier = Modifier
                 .width(44.dp)
                 .height(160.dp)
-                .clip(RoundedCornerShape(22.dp))
+                .clip(themeShape(22.dp))
                 .background(MaterialTheme.colorScheme.surface)
-                .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(22.dp))
+                .brutalistShadow(offsetX = 4.dp, offsetY = 4.dp).border(BorderStroke(if (ThemeState.isCrimsonTheme) 2.dp else 1.dp, if (ThemeState.isCrimsonTheme) CrimsonDayInk else MaterialTheme.colorScheme.outlineVariant), themeShape(22.dp))
                 .pointerInput(enabled) {
                     if (!enabled) return@pointerInput
                     val thumbPx = 26.dp.toPx()
@@ -1051,7 +1141,7 @@ private fun MyPlayerVerticalFader(
                         .graphicsLayer {
                             translationY = size.height * topFraction
                         }
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(themeShape(6.dp))
                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.4f))
                 )
             }
@@ -1066,7 +1156,7 @@ private fun MyPlayerVerticalFader(
                     .graphicsLayer {
                         translationY = thumbY
                     }
-                    .clip(RoundedCornerShape(13.dp))
+                    .clip(themeShape(13.dp))
                     .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center
             ) {

@@ -23,6 +23,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.myplayer.app.BuildConfig
+import com.myplayer.app.ui.theme.CrimsonDayInk
+import com.myplayer.app.ui.theme.ThemeState
+import com.myplayer.app.ui.theme.themeCircleOrSquare
+import com.myplayer.app.ui.theme.themeShape
 
 data class WhatsNewFeature(
     val icon: ImageVector,
@@ -87,12 +91,13 @@ fun WhatsNewDialog(
                 .fillMaxWidth(0.92f)
                 .wrapContentHeight()
                 .padding(vertical = 24.dp)
-                .clip(RoundedCornerShape(28.dp))
+                .clip(themeShape(28.dp))
                 .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(28.dp)
+                    width = if (ThemeState.isCrimsonTheme) 2.dp else 1.dp,
+                    color = if (ThemeState.isCrimsonTheme) CrimsonDayInk else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                    shape = themeShape(28.dp)
                 ),
+            shape = themeShape(28.dp),
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 8.dp,
             shadowElevation = 24.dp
@@ -110,7 +115,7 @@ fun WhatsNewDialog(
                 ) {
                     Surface(
                         color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = RoundedCornerShape(8.dp)
+                        shape = themeShape(8.dp)
                     ) {
                         val displayVersion = if (versionName.startsWith("v", ignoreCase = true)) versionName else "v$versionName"
                         Text(
@@ -173,7 +178,7 @@ fun WhatsNewDialog(
                             Box(
                                 modifier = Modifier
                                     .size(38.dp)
-                                    .clip(CircleShape)
+                                    .clip(themeCircleOrSquare())
                                     .background(MaterialTheme.colorScheme.primaryContainer),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -218,7 +223,7 @@ fun WhatsNewDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = themeShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary

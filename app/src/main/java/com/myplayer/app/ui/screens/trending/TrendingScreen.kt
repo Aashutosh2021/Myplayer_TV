@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -92,6 +93,7 @@ import com.myplayer.app.ui.screens.home.HomeViewModel
 import com.myplayer.app.ui.screens.home.TasteOnboardingDialog
 import com.myplayer.app.ui.theme.NeonLimePrimary
 import com.myplayer.app.ui.theme.ThemeState
+import com.myplayer.app.ui.theme.brutalistShadow
 import com.myplayer.app.ui.theme.bouncyPopClick
 import com.myplayer.app.ui.theme.slidePopIn
 
@@ -711,6 +713,7 @@ fun TrendingScreen(
                                     title = "Recognize",
                                     subtitle = "Identify any song",
                                     accent = Color(0xFF8B5CF6),
+                                    posterBlockIndex = 3,
                                     modifier = Modifier.fillMaxWidth(),
                                     onClick = { showRecognizeDialog = true }
                                 )
@@ -724,6 +727,7 @@ fun TrendingScreen(
                                     title = "Together",
                                     subtitle = "Listen with friends",
                                     accent = Color(0xFFF59E0B),
+                                    posterBlockIndex = 1,
                                     modifier = Modifier.weight(1f),
                                     onClick = onNavigateToSyncPlay
                                 )
@@ -732,6 +736,7 @@ fun TrendingScreen(
                                     title = "DualBud",
                                     subtitle = "Split L/R audio",
                                     accent = Color(0xFFEC4899),
+                                    posterBlockIndex = 2,
                                     modifier = Modifier.weight(1f),
                                     onClick = onNavigateToDualBud
                                 )
@@ -850,14 +855,26 @@ private fun ExploreFeatureActionCard(
     title: String,
     subtitle: String,
     accent: Color,
+    posterBlockIndex: Int = 0,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val isCrimsonExp = ThemeState.isCrimsonTheme
+    val block = if (isCrimsonExp) {
+        com.myplayer.app.ui.theme.crimsonPosterBlock(posterBlockIndex)
+    } else null
+    val cardShape = com.myplayer.app.ui.theme.themeShape(20.dp)
+    val iconShape = com.myplayer.app.ui.theme.themeShape(12.dp)
     Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
-        modifier = modifier.bouncyPopClick(onClick = onClick)
+        shape = cardShape,
+        color = block?.bg ?: MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(
+            if (isCrimsonExp) 2.dp else 1.dp,
+            block?.border ?: MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+        ),
+        modifier = modifier
+            .brutalistShadow(offsetX = 4.dp, offsetY = 4.dp)
+            .bouncyPopClick(onClick = onClick)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
@@ -866,14 +883,15 @@ private fun ExploreFeatureActionCard(
             Box(
                 modifier = Modifier
                     .size(38.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(accent.copy(alpha = 0.18f)),
+                    .clip(iconShape)
+                    .background(block?.badgeBg ?: accent.copy(alpha = 0.18f))
+                    .then(if (isCrimsonExp) Modifier.border(BorderStroke(1.5.dp, com.myplayer.app.ui.theme.CrimsonDayInk), iconShape) else Modifier),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = title,
-                    tint = accent,
+                    tint = block?.badgeFg ?: accent,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -883,13 +901,13 @@ private fun ExploreFeatureActionCard(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = block?.fg ?: MaterialTheme.colorScheme.onSurface,
                     maxLines = 1
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = block?.mutedFg ?: MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -933,9 +951,13 @@ private fun OpenTuneMoodTile(
     height: Dp,
     onClick: () -> Unit
 ) {
+    val isCrimson = ThemeState.isCrimsonTheme
+    val posterBlock = if (isCrimson) {
+        com.myplayer.app.ui.theme.crimsonPosterBlock(abs(title.hashCode()))
+    } else null
     val hue = (abs(title.hashCode()) % 360).toFloat()
-    val moodColor = Color.hsv(hue, 0.65f, 0.55f)
-    val moodAccent = Color.hsv((hue + 28f) % 360f, 0.72f, 0.34f)
+    val moodColor = posterBlock?.bg ?: Color.hsv(hue, 0.65f, 0.55f)
+    val moodAccent = posterBlock?.bg ?: Color.hsv((hue + 28f) % 360f, 0.72f, 0.34f)
     var resolvedCover by remember(title, browseId, params) {
         mutableStateOf(initialCoverUrl?.takeIf { it.isNotBlank() && it !in avoidCoverUrls })
     }
@@ -953,12 +975,18 @@ private fun OpenTuneMoodTile(
         }
     }
 
+    val moodShape = com.myplayer.app.ui.theme.themeShape(22.dp)
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(22.dp))
+            .brutalistShadow(offsetX = 4.dp, offsetY = 4.dp)
+            .clip(moodShape)
             .background(Brush.linearGradient(listOf(moodColor, moodAccent)))
+            .then(
+                if (posterBlock != null) Modifier.border(BorderStroke(2.5.dp, posterBlock.border), moodShape)
+                else Modifier
+            )
             .bouncyPopClick(onClick = onClick)
     ) {
         // Thematic decorative icon watermark visible while loading or when offline
@@ -1007,14 +1035,14 @@ private fun OpenTuneMoodTile(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.ExtraBold,
-                color = Color.White,
+                color = posterBlock?.fg ?: Color.White,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.labelSmall,
-                color = Color.White.copy(alpha = 0.85f),
+                color = posterBlock?.mutedFg ?: Color.White.copy(alpha = 0.85f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

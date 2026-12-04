@@ -88,6 +88,23 @@ fun TvAudioLabAndSettingsTab(
     var highOrbitDepth by remember { mutableFloatStateOf(bridge.highOrbitDepth) }
     var highOrbitSpeedHz by remember { mutableFloatStateOf(bridge.highOrbitSpeedHz) }
     var highOrbitAngleDeg by remember { mutableFloatStateOf(bridge.highOrbitAngleDeg) }
+    var soundstageWidth by remember { mutableFloatStateOf(bridge.soundstageWidth) }
+    var headphoneSurroundPlus by remember { mutableStateOf(bridge.headphoneSurroundPlus) }
+    var band1SubDepth by remember { mutableFloatStateOf(bridge.band1SubDepth) }
+    var band1SubSpeedHz by remember { mutableFloatStateOf(bridge.band1SubSpeedHz) }
+    var band1SubAngleDeg by remember { mutableFloatStateOf(bridge.band1SubAngleDeg) }
+    var band2BassDepth by remember { mutableFloatStateOf(bridge.band2BassDepth) }
+    var band2BassSpeedHz by remember { mutableFloatStateOf(bridge.band2BassSpeedHz) }
+    var band2BassAngleDeg by remember { mutableFloatStateOf(bridge.band2BassAngleDeg) }
+    var band3MidDepth by remember { mutableFloatStateOf(bridge.band3MidDepth) }
+    var band3MidSpeedHz by remember { mutableFloatStateOf(bridge.band3MidSpeedHz) }
+    var band3MidAngleDeg by remember { mutableFloatStateOf(bridge.band3MidAngleDeg) }
+    var band4PresenceDepth by remember { mutableFloatStateOf(bridge.band4PresenceDepth) }
+    var band4PresenceSpeedHz by remember { mutableFloatStateOf(bridge.band4PresenceSpeedHz) }
+    var band4PresenceAngleDeg by remember { mutableFloatStateOf(bridge.band4PresenceAngleDeg) }
+    var band5AirDepth by remember { mutableFloatStateOf(bridge.band5AirDepth) }
+    var band5AirSpeedHz by remember { mutableFloatStateOf(bridge.band5AirSpeedHz) }
+    var band5AirAngleDeg by remember { mutableFloatStateOf(bridge.band5AirAngleDeg) }
     var crossmixStyle by remember { mutableStateOf(bridge.crossmixStyle) }
 
     LaunchedEffect(
@@ -95,6 +112,12 @@ fun TvAudioLabAndSettingsTab(
         lowOrbitDepth, lowOrbitSpeedHz, lowOrbitAngleDeg,
         midOrbitDepth, midOrbitSpeedHz, midOrbitAngleDeg,
         highOrbitDepth, highOrbitSpeedHz, highOrbitAngleDeg,
+        soundstageWidth, headphoneSurroundPlus,
+        band1SubDepth, band1SubSpeedHz, band1SubAngleDeg,
+        band2BassDepth, band2BassSpeedHz, band2BassAngleDeg,
+        band3MidDepth, band3MidSpeedHz, band3MidAngleDeg,
+        band4PresenceDepth, band4PresenceSpeedHz, band4PresenceAngleDeg,
+        band5AirDepth, band5AirSpeedHz, band5AirAngleDeg,
         crossmixStyle
     ) {
         bridge.orbitMode = orbitMode
@@ -109,6 +132,23 @@ fun TvAudioLabAndSettingsTab(
         bridge.highOrbitDepth = highOrbitDepth
         bridge.highOrbitSpeedHz = highOrbitSpeedHz
         bridge.highOrbitAngleDeg = highOrbitAngleDeg
+        bridge.soundstageWidth = soundstageWidth
+        bridge.headphoneSurroundPlus = headphoneSurroundPlus
+        bridge.band1SubDepth = band1SubDepth
+        bridge.band1SubSpeedHz = band1SubSpeedHz
+        bridge.band1SubAngleDeg = band1SubAngleDeg
+        bridge.band2BassDepth = band2BassDepth
+        bridge.band2BassSpeedHz = band2BassSpeedHz
+        bridge.band2BassAngleDeg = band2BassAngleDeg
+        bridge.band3MidDepth = band3MidDepth
+        bridge.band3MidSpeedHz = band3MidSpeedHz
+        bridge.band3MidAngleDeg = band3MidAngleDeg
+        bridge.band4PresenceDepth = band4PresenceDepth
+        bridge.band4PresenceSpeedHz = band4PresenceSpeedHz
+        bridge.band4PresenceAngleDeg = band4PresenceAngleDeg
+        bridge.band5AirDepth = band5AirDepth
+        bridge.band5AirSpeedHz = band5AirSpeedHz
+        bridge.band5AirAngleDeg = band5AirAngleDeg
         bridge.crossmixStyle = crossmixStyle
         bridge.pushFx()
         bridge.saveFineTune(context)
@@ -129,7 +169,7 @@ fun TvAudioLabAndSettingsTab(
             }
             item {
                 TvActionChip(
-                    label = "8D / 16D & Stage",
+                    label = "8D / 16D / 5-Band & Stage",
                     icon = Icons.Rounded.SpatialAudio,
                     selected = section == 4,
                     onClick = { section = 4 }
@@ -210,6 +250,67 @@ fun TvAudioLabAndSettingsTab(
                                 tvExtrasViewModel.setDownloadQuality(next)
                             }
                         )
+                    }
+                    item {
+                        val hiResRates = com.myplayer.app.data.preferences.PhoneHiResSampleRate.entries
+                        val currentRate = com.myplayer.app.data.preferences.PhoneHiResSampleRate.fromHz(audioState.phoneHiResSampleRateHz)
+                        val rIdx = hiResRates.indexOf(currentRate).coerceAtLeast(0)
+                        TvStepperCard(
+                            title = "Hi-Res Output Sample Rate",
+                            subtitle = currentRate.subtitle,
+                            valueText = currentRate.label,
+                            icon = Icons.Rounded.GraphicEq,
+                            onPrevious = {
+                                val prev = hiResRates[(rIdx - 1 + hiResRates.size) % hiResRates.size]
+                                tvExtrasViewModel.setPhoneHiResSampleRateHz(prev.hz)
+                            },
+                            onNext = {
+                                val next = hiResRates[(rIdx + 1) % hiResRates.size]
+                                tvExtrasViewModel.setPhoneHiResSampleRateHz(next.hz)
+                            }
+                        )
+                    }
+                    item {
+                        val uiThemes = com.myplayer.app.ui.theme.AppUiTheme.entries
+                        val tIdx = uiThemes.indexOf(com.myplayer.app.ui.theme.ThemeState.uiTheme).coerceAtLeast(0)
+                        TvStepperCard(
+                            title = "App UI Theme (Dual UI)",
+                            subtitle = com.myplayer.app.ui.theme.ThemeState.uiTheme.tagline,
+                            valueText = com.myplayer.app.ui.theme.ThemeState.uiTheme.displayName,
+                            icon = Icons.Rounded.Palette,
+                            onPrevious = {
+                                com.myplayer.app.ui.theme.ThemeState.setUiTheme(
+                                    uiThemes[(tIdx - 1 + uiThemes.size) % uiThemes.size]
+                                )
+                            },
+                            onNext = {
+                                com.myplayer.app.ui.theme.ThemeState.setUiTheme(
+                                    uiThemes[(tIdx + 1) % uiThemes.size]
+                                )
+                            }
+                        )
+                    }
+                    if (com.myplayer.app.ui.theme.ThemeState.isCrimsonTheme) {
+                        item {
+                            val presets = com.myplayer.app.ui.theme.CrimsonPalettePresets
+                            val curIdx = presets.indexOfFirst {
+                                it.palette == com.myplayer.app.ui.theme.ThemeState.crimsonPalette
+                            }.coerceAtLeast(0)
+                            TvStepperCard(
+                                title = "Crimson Color Studio Preset",
+                                subtitle = "Neo-Brutalist color palette across bands & surfaces",
+                                valueText = presets[curIdx].name,
+                                icon = Icons.Rounded.ColorLens,
+                                onPrevious = {
+                                    val prev = presets[(curIdx - 1 + presets.size) % presets.size]
+                                    com.myplayer.app.ui.theme.ThemeState.setCrimsonPalette(prev.palette)
+                                },
+                                onNext = {
+                                    val next = presets[(curIdx + 1) % presets.size]
+                                    com.myplayer.app.ui.theme.ThemeState.setCrimsonPalette(next.palette)
+                                }
+                            )
+                        }
                     }
                     item {
                         TvToggleCard(
@@ -799,6 +900,13 @@ fun TvAudioLabAndSettingsTab(
                                         highOrbitDepth = 0.85f
                                         highOrbitSpeedHz = -0.16f
                                         highOrbitAngleDeg = 120f
+                                        soundstageWidth = 1.0f
+                                        headphoneSurroundPlus = false
+                                        band1SubDepth = 0.55f; band1SubSpeedHz = 0.05f; band1SubAngleDeg = 0f
+                                        band2BassDepth = 0.75f; band2BassSpeedHz = -0.09f; band2BassAngleDeg = 72f
+                                        band3MidDepth = 0.88f; band3MidSpeedHz = 0.13f; band3MidAngleDeg = 144f
+                                        band4PresenceDepth = 0.92f; band4PresenceSpeedHz = -0.18f; band4PresenceAngleDeg = 216f
+                                        band5AirDepth = 0.95f; band5AirSpeedHz = 0.24f; band5AirAngleDeg = 288f
                                     }
                                 )
                             }
@@ -808,7 +916,7 @@ fun TvAudioLabAndSettingsTab(
                         val idx = orbitModeList.indexOf(orbitMode).coerceAtLeast(0)
                         TvStepperCard(
                             title = "Spatial Orbit Mode",
-                            subtitle = "Switch between Off, 8D Audio, or 16D Per-Frequency Split",
+                            subtitle = "Switch between Off, 8D Audio, 16D Split, or 5-Band Split",
                             valueText = orbitMode.label,
                             icon = Icons.Rounded.SpatialAudio,
                             onPrevious = { orbitMode = orbitModeList[(idx - 1 + orbitModeList.size) % orbitModeList.size] },
@@ -871,6 +979,74 @@ fun TvAudioLabAndSettingsTab(
                                 onAngle = { highOrbitAngleDeg = it }
                             )
                         }
+                    }
+                    if (orbitMode == com.myplayer.app.myplayerfx.audio.SpatialOrbitMode.MODE_5BAND_SPLIT) {
+                        item {
+                            Tv16dBandSteppers(
+                                bandTitle = "Band 1: Sub-Bass (20–40 Hz)",
+                                depth = band1SubDepth, onDepth = { band1SubDepth = it },
+                                speedHz = band1SubSpeedHz, onSpeed = { band1SubSpeedHz = it },
+                                angleDeg = band1SubAngleDeg, onAngle = { band1SubAngleDeg = it }
+                            )
+                        }
+                        item {
+                            Tv16dBandSteppers(
+                                bandTitle = "Band 2: Punch Bass (60–150 Hz)",
+                                depth = band2BassDepth, onDepth = { band2BassDepth = it },
+                                speedHz = band2BassSpeedHz, onSpeed = { band2BassSpeedHz = it },
+                                angleDeg = band2BassAngleDeg, onAngle = { band2BassAngleDeg = it }
+                            )
+                        }
+                        item {
+                            Tv16dBandSteppers(
+                                bandTitle = "Band 3: Mids & Vocals (150–2kHz)",
+                                depth = band3MidDepth, onDepth = { band3MidDepth = it },
+                                speedHz = band3MidSpeedHz, onSpeed = { band3MidSpeedHz = it },
+                                angleDeg = band3MidAngleDeg, onAngle = { band3MidAngleDeg = it }
+                            )
+                        }
+                        item {
+                            Tv16dBandSteppers(
+                                bandTitle = "Band 4: Presence (2k–8kHz)",
+                                depth = band4PresenceDepth, onDepth = { band4PresenceDepth = it },
+                                speedHz = band4PresenceSpeedHz, onSpeed = { band4PresenceSpeedHz = it },
+                                angleDeg = band4PresenceAngleDeg, onAngle = { band4PresenceAngleDeg = it }
+                            )
+                        }
+                        item {
+                            Tv16dBandSteppers(
+                                bandTitle = "Band 5: Air & Brilliance (8k–16kHz)",
+                                depth = band5AirDepth, onDepth = { band5AirDepth = it },
+                                speedHz = band5AirSpeedHz, onSpeed = { band5AirSpeedHz = it },
+                                angleDeg = band5AirAngleDeg, onAngle = { band5AirAngleDeg = it }
+                            )
+                        }
+                    }
+                    item {
+                        val widthPct = (soundstageWidth * 100f).toInt()
+                        val widthPreset = when {
+                            widthPct <= 105 -> "Normal"
+                            widthPct <= 145 -> "Wide"
+                            widthPct <= 185 -> "Concert"
+                            else -> "Ultra Wide"
+                        }
+                        TvStepperCard(
+                            title = "Master Soundstage Widener",
+                            subtitle = "Mid/Side + Haas binaural expansion (100%–220%)",
+                            valueText = "$widthPct% ($widthPreset)",
+                            icon = Icons.Rounded.SurroundSound,
+                            onPrevious = { soundstageWidth = (soundstageWidth - 0.10f).coerceIn(1.0f, 2.2f) },
+                            onNext = { soundstageWidth = (soundstageWidth + 0.10f).coerceIn(1.0f, 2.2f) }
+                        )
+                    }
+                    item {
+                        TvToggleCard(
+                            title = "Headphone Surround+",
+                            subtitle = "Out-of-head binaural early reflections",
+                            checked = headphoneSurroundPlus,
+                            icon = Icons.Rounded.Headphones,
+                            onToggle = { headphoneSurroundPlus = !headphoneSurroundPlus }
+                        )
                     }
 
                     item {

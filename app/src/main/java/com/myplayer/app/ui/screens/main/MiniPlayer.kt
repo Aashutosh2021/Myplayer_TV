@@ -57,6 +57,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import com.myplayer.app.data.local.entity.SongEntity
 import com.myplayer.app.ui.common.AlbumArtImage
+import androidx.compose.ui.graphics.RectangleShape
+import com.myplayer.app.ui.theme.CrimsonDayInk
+import com.myplayer.app.ui.theme.CrimsonGold
+import com.myplayer.app.ui.theme.CrimsonMiniPlayerBg
+import com.myplayer.app.ui.theme.brutalistShadow
+import com.myplayer.app.ui.theme.contrastInkFor
+import com.myplayer.app.ui.theme.ThemeState
 import kotlin.math.roundToLong
 
 // Signature Purple-to-Magenta Gradient from MyPlayer
@@ -156,23 +163,46 @@ fun MiniPlayer(
                 )
             }
     ) {
-        val cardShape = RoundedCornerShape(cornerRadius)
+        val isCrimson = ThemeState.isCrimsonTheme
+        val cardShape = if (isCrimson) RectangleShape else RoundedCornerShape(cornerRadius)
+        val playBtnShape = if (isCrimson) RectangleShape else CircleShape
+        val artShape = if (isCrimson) RectangleShape else RoundedCornerShape(artCorner)
+        val cardGradient = if (isCrimson) {
+            listOf(CrimsonMiniPlayerBg, CrimsonMiniPlayerBg)
+        } else {
+            listOf(MiniPurpleStart, MiniPurpleMid, MiniMagentaEnd)
+        }
+        val miniInk = if (isCrimson) contrastInkFor(CrimsonMiniPlayerBg) else Color.White
+        val cardBorderWidth = if (isCrimson) 2.5.dp else 1.dp
+        val cardBorderColor = if (isCrimson) {
+            CrimsonDayInk
+        } else {
+            Color.White.copy(alpha = lerpFloat(0.12f, 0.22f, t))
+        }
+        val playBtnBg = Color.White
+        val playBtnTint = if (isCrimson) CrimsonDayInk else MiniPurpleMid
+        val seekActiveColor = if (isCrimson) {
+            if (miniInk == CrimsonDayInk) CrimsonDayInk else CrimsonGold
+        } else Color.White
+        val thumbCoreColor = if (isCrimson) CrimsonDayInk else MiniThumbCore
 
-        // 1. Main Purple-Magenta Gradient Card
+        // 1. Main Signature MiniPlayer Card (Original Purple-Magenta OR Neo-Brutalist Crimson Square)
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = topOverhangPadding)
-                .shadow(elevation = 14.dp, shape = cardShape, spotColor = Color.Black)
-                .clip(cardShape)
-                .background(
-                    Brush.horizontalGradient(
-                        colors = listOf(MiniPurpleStart, MiniPurpleMid, MiniMagentaEnd)
-                    )
+                .then(
+                    if (isCrimson) {
+                        Modifier.brutalistShadow(offsetX = 4.dp, offsetY = 4.dp, shadowColor = CrimsonDayInk, enabled = true)
+                    } else {
+                        Modifier.shadow(elevation = 14.dp, shape = cardShape, spotColor = Color.Black)
+                    }
                 )
+                .clip(cardShape)
+                .background(Brush.horizontalGradient(colors = cardGradient))
                 .border(
-                    width = 1.dp,
-                    color = Color.White.copy(alpha = lerpFloat(0.12f, 0.22f, t)),
+                    width = cardBorderWidth,
+                    color = cardBorderColor,
                     shape = cardShape
                 )
                 .clickable(
@@ -218,7 +248,7 @@ fun MiniPlayer(
                                 text = title.ifBlank { "Unknown Track" },
                                 fontSize = lerpFloat(16f, 14f, t).sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = Color.White,
+                                color = miniInk,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -228,7 +258,7 @@ fun MiniPlayer(
                                     if (t < 0.5f) {
                                         withStyle(
                                             SpanStyle(
-                                                color = Color.White.copy(alpha = 0.80f),
+                                                color = miniInk.copy(alpha = 0.80f),
                                                 fontWeight = FontWeight.Normal
                                             )
                                         ) {
@@ -237,7 +267,7 @@ fun MiniPlayer(
                                     }
                                     withStyle(
                                         SpanStyle(
-                                            color = Color.White.copy(alpha = if (t < 0.5f) 1f else 0.85f),
+                                            color = miniInk.copy(alpha = if (t < 0.5f) 1f else 0.85f),
                                             fontWeight = if (t < 0.5f) FontWeight.Bold else FontWeight.Medium
                                         )
                                     ) {
@@ -265,7 +295,7 @@ fun MiniPlayer(
                             Icon(
                                 imageVector = Icons.Filled.Speaker,
                                 contentDescription = "Audio Output & Separate Sound",
-                                tint = Color.White,
+                                tint = miniInk,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -281,9 +311,16 @@ fun MiniPlayer(
                             Box(
                                 modifier = Modifier
                                     .size(34.dp)
-                                    .shadow(4.dp, CircleShape)
-                                    .clip(CircleShape)
-                                    .background(Color.White)
+                                    .then(
+                                        if (isCrimson) {
+                                            Modifier.brutalistShadow(2.5.dp, 2.5.dp, CrimsonDayInk, enabled = true)
+                                        } else {
+                                            Modifier.shadow(4.dp, playBtnShape)
+                                        }
+                                    )
+                                    .clip(playBtnShape)
+                                    .background(playBtnBg)
+                                    .then(if (isCrimson) Modifier.border(2.dp, CrimsonDayInk, playBtnShape) else Modifier)
                                     .clickable(
                                         interactionSource = remember { MutableInteractionSource() },
                                         indication = null,
@@ -294,14 +331,14 @@ fun MiniPlayer(
                                 Icon(
                                     imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                                     contentDescription = if (isPlaying) "Pause" else "Play",
-                                    tint = MiniPurpleMid,
+                                    tint = playBtnTint,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
                             Icon(
                                 imageVector = Icons.Filled.SkipNext,
                                 contentDescription = "Next",
-                                tint = Color.White,
+                                tint = miniInk,
                                 modifier = Modifier
                                     .size(26.dp)
                                     .clickable(
@@ -350,26 +387,26 @@ fun MiniPlayer(
                                 )
 
                                 drawLine(
-                                    color = Color.White.copy(alpha = 0.85f),
+                                    color = miniInk.copy(alpha = if (isCrimson) 0.45f else 0.85f),
                                     start = Offset(0f, cy),
                                     end = Offset(w, cy),
                                     strokeWidth = 2.5.dp.toPx(),
                                     cap = StrokeCap.Round
                                 )
                                 drawLine(
-                                    color = Color.White,
+                                    color = seekActiveColor,
                                     start = Offset(0f, cy),
                                     end = Offset(thumbX, cy),
                                     strokeWidth = 3.dp.toPx(),
                                     cap = StrokeCap.Round
                                 )
                                 drawCircle(
-                                    color = Color.White,
+                                    color = seekActiveColor,
                                     radius = 7.dp.toPx(),
                                     center = Offset(thumbX, cy)
                                 )
                                 drawCircle(
-                                    color = MiniThumbCore,
+                                    color = thumbCoreColor,
                                     radius = 4.dp.toPx(),
                                     center = Offset(thumbX, cy)
                                 )
@@ -383,13 +420,13 @@ fun MiniPlayer(
                                     text = formatMiniPlayerTime(livePositionMs),
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Medium,
-                                    color = Color.White.copy(alpha = 0.94f)
+                                    color = miniInk.copy(alpha = 0.94f)
                                 )
                                 Text(
                                     text = formatMiniPlayerTime(effectiveDurationMs),
                                     fontSize = 11.5.sp,
                                     fontWeight = FontWeight.Medium,
-                                    color = Color.White.copy(alpha = 0.94f)
+                                    color = miniInk.copy(alpha = 0.94f)
                                 )
                             }
                         }
@@ -402,7 +439,7 @@ fun MiniPlayer(
                             Icon(
                                 imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                                 contentDescription = "Favorite",
-                                tint = Color.White,
+                                tint = miniInk,
                                 modifier = Modifier
                                     .size(22.dp)
                                     .clickable(
@@ -414,7 +451,7 @@ fun MiniPlayer(
                             Icon(
                                 imageVector = Icons.Filled.SkipPrevious,
                                 contentDescription = "Previous",
-                                tint = Color.White,
+                                tint = miniInk,
                                 modifier = Modifier
                                     .size(28.dp)
                                     .clickable(
@@ -426,9 +463,16 @@ fun MiniPlayer(
                             Box(
                                 modifier = Modifier
                                     .size(38.dp)
-                                    .shadow(4.dp, CircleShape)
-                                    .clip(CircleShape)
-                                    .background(Color.White)
+                                    .then(
+                                        if (isCrimson) {
+                                            Modifier.brutalistShadow(3.dp, 3.dp, CrimsonDayInk, enabled = true)
+                                        } else {
+                                            Modifier.shadow(4.dp, playBtnShape)
+                                        }
+                                    )
+                                    .clip(playBtnShape)
+                                    .background(playBtnBg)
+                                    .then(if (isCrimson) Modifier.border(2.dp, CrimsonDayInk, playBtnShape) else Modifier)
                                     .clickable(
                                         interactionSource = remember { MutableInteractionSource() },
                                         indication = null,
@@ -439,14 +483,14 @@ fun MiniPlayer(
                                 Icon(
                                     imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                                     contentDescription = if (isPlaying) "Pause" else "Play",
-                                    tint = MiniPurpleMid,
+                                    tint = playBtnTint,
                                     modifier = Modifier.size(23.dp)
                                 )
                             }
                             Icon(
                                 imageVector = Icons.Filled.SkipNext,
                                 contentDescription = "Next",
-                                tint = Color.White,
+                                tint = miniInk,
                                 modifier = Modifier
                                     .size(28.dp)
                                     .clickable(
@@ -463,7 +507,7 @@ fun MiniPlayer(
                             Icon(
                                 imageVector = repeatIcon,
                                 contentDescription = "Repeat",
-                                tint = if (repeatMode != Player.REPEAT_MODE_OFF) Color.White else Color.White.copy(alpha = 0.78f),
+                                tint = if (repeatMode != Player.REPEAT_MODE_OFF) miniInk else miniInk.copy(alpha = 0.78f),
                                 modifier = Modifier
                                     .size(22.dp)
                                     .clickable(
@@ -484,10 +528,20 @@ fun MiniPlayer(
                 .align(Alignment.TopStart)
                 .padding(start = artStartPad, top = artTopPad)
                 .size(width = artWidth, height = artHeight)
-                .shadow(elevation = lerpDp(10.dp, 4.dp, t), shape = RoundedCornerShape(artCorner))
-                .clip(RoundedCornerShape(artCorner))
-                .background(Color(0xFF28123D))
-                .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(artCorner))
+                .then(
+                    if (isCrimson) {
+                        Modifier.brutalistShadow(3.dp, 3.dp, CrimsonDayInk, enabled = true)
+                    } else {
+                        Modifier.shadow(elevation = lerpDp(10.dp, 4.dp, t), shape = artShape)
+                    }
+                )
+                .clip(artShape)
+                .background(if (isCrimson) CrimsonGold else Color(0xFF28123D))
+                .border(
+                    if (isCrimson) 2.dp else 1.dp,
+                    if (isCrimson) CrimsonDayInk else Color.White.copy(alpha = 0.22f),
+                    artShape
+                )
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,

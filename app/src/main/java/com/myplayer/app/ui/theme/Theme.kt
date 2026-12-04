@@ -1,20 +1,22 @@
 package com.myplayer.app.ui.theme
 
 import android.app.Activity
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
 /**
- * App-wide MyPlayer theme with day/night support. Both schemes share the MyPlayer
- * neutral philosophy (near-neutral grays + purple accent); night is the dark
- * palette, day is its light counterpart. Hex values are hardcoded here (not
- * imported from ui.myplayer) to avoid a package cycle.
+ * App-wide MyPlayer theme with Dual UI Theme support:
+ * - Original UI: Smooth rounded Material3 glass (Light & Dark)
+ * - Crimson UI: Light-Mode-ONLY Neo-Brutalist Poster UI (sharp 0.dp square edges, solid black ink borders, multi-color bands)
  */
 private val MyPlayerNightColorScheme = darkColorScheme(
     primary                 = PureWhite,                 // white accent on dark
@@ -76,26 +78,82 @@ private val MyPlayerDayColorScheme = lightColorScheme(
     onErrorContainer        = Color(0xFF93000A)
 )
 
+// ── Crimson Neo-Brutalist UI — Strictly Light Mode Only ──
+private fun crimsonPosterColorScheme(p: CrimsonCustomPalette) = lightColorScheme(
+    primary                 = p.band1,
+    onPrimary               = contrastInkFor(p.band1),
+    primaryContainer        = Color(0xFFFCE3E0),
+    onPrimaryContainer      = CrimsonDayInk,
+    secondary               = CrimsonDayInk,
+    onSecondary             = PureWhite,
+    secondaryContainer      = p.band4,
+    onSecondaryContainer    = contrastInkFor(p.band4),
+    tertiary                = p.band3,
+    onTertiary              = contrastInkFor(p.band3),
+    tertiaryContainer       = Color(0xFFD6F0ED),
+    onTertiaryContainer     = CrimsonDayInk,
+    background              = p.canvasBg,
+    onBackground            = contrastInkFor(p.canvasBg),
+    surface                 = CrimsonDaySurface,
+    onSurface               = CrimsonDayInk,
+    surfaceVariant          = CrimsonDaySurfaceLow,
+    onSurfaceVariant        = CrimsonDayMuted,
+    surfaceContainerLowest  = CrimsonDaySurface,
+    surfaceContainerLow     = CrimsonDaySurfaceLow,
+    surfaceContainer        = CrimsonDaySurface,
+    surfaceContainerHigh    = CrimsonDaySurfaceHigh,
+    surfaceContainerHighest = Color(0xFFFFE58F),
+    outline                 = CrimsonDayInk,
+    outlineVariant          = CrimsonDayInk,
+    error                   = Color(0xFFB3261E),
+    onError                 = PureWhite,
+    errorContainer          = Color(0xFFFFDAD6),
+    onErrorContainer        = Color(0xFF93000A)
+)
+
+/** Sharp 0.dp Neo-Brutalist shapes applied globally to Material3 components in Crimson UI. */
+val CrimsonBrutalistShapes = Shapes(
+    extraSmall = RoundedCornerShape(0.dp),
+    small = RoundedCornerShape(0.dp),
+    medium = RoundedCornerShape(0.dp),
+    large = RoundedCornerShape(0.dp),
+    extraLarge = RoundedCornerShape(0.dp)
+)
+
 @Composable
 fun MyPlayerTheme(
     darkTheme: Boolean = ThemeState.isDarkMode,
+    uiTheme: AppUiTheme = ThemeState.uiTheme,
     content: @Composable () -> Unit
 ) {
+    // Crimson UI is strictly Light Mode only (Dark Mode removed from Crimson UI)
+    val effectiveDarkTheme = if (uiTheme == AppUiTheme.CRIMSON_POSTER) false else darkTheme
+
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
             val controller = WindowCompat.getInsetsController(window, view)
             // Night = light icons, day = dark icons.
-            controller.isAppearanceLightStatusBars = !darkTheme
-            controller.isAppearanceLightNavigationBars = !darkTheme
+            controller.isAppearanceLightStatusBars = !effectiveDarkTheme
+            controller.isAppearanceLightNavigationBars = !effectiveDarkTheme
         }
     }
 
-    val colorScheme = if (darkTheme) MyPlayerNightColorScheme else MyPlayerDayColorScheme
+    val crimsonPalette = ThemeState.crimsonPalette
+    val colorScheme = when (uiTheme) {
+        AppUiTheme.ORIGINAL -> if (effectiveDarkTheme) MyPlayerNightColorScheme else MyPlayerDayColorScheme
+        AppUiTheme.CRIMSON_POSTER -> crimsonPosterColorScheme(crimsonPalette)
+    }
+
+    val shapes = when (uiTheme) {
+        AppUiTheme.ORIGINAL -> MaterialTheme.shapes
+        AppUiTheme.CRIMSON_POSTER -> CrimsonBrutalistShapes
+    }
 
     MaterialTheme(
         colorScheme = colorScheme,
+        shapes      = shapes,
         typography  = Typography,
         content     = content
     )

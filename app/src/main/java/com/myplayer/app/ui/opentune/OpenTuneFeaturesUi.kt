@@ -1,5 +1,18 @@
 package com.myplayer.app.ui.opentune
 
+import androidx.compose.ui.graphics.RectangleShape
+import com.myplayer.app.ui.theme.CrimsonDayBg
+import com.myplayer.app.ui.theme.CrimsonDayInk
+import com.myplayer.app.ui.theme.CrimsonDayMuted
+import com.myplayer.app.ui.theme.CrimsonDaySurface
+import com.myplayer.app.ui.theme.CrimsonDaySurfaceHigh
+import com.myplayer.app.ui.theme.CrimsonDaySurfaceLow
+import com.myplayer.app.ui.theme.CrimsonGold
+import com.myplayer.app.ui.theme.CrimsonHeroRed
+import com.myplayer.app.ui.theme.CrimsonRoyalBlue
+import com.myplayer.app.ui.theme.ThemeState
+import com.myplayer.app.ui.theme.themeCircleOrSquare
+import com.myplayer.app.ui.theme.themeShape
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -162,6 +175,8 @@ import com.myplayer.app.playback.dsp.AutoEqHeadphoneEntry
 import com.myplayer.app.playback.dsp.AutoEqManager
 import com.myplayer.app.ui.common.AlbumArtImage
 import com.myplayer.app.ui.theme.bouncyPopClick
+import com.myplayer.app.ui.theme.brutalistShadow
+import com.myplayer.app.ui.theme.crimsonPosterBand
 import java.util.Calendar
 import kotlin.math.abs
 import kotlinx.coroutines.launch
@@ -240,13 +255,21 @@ fun OpenTuneGroupCard(
     border: BorderStroke? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val isCrimsonCard = com.myplayer.app.ui.theme.ThemeState.isCrimsonTheme
+    val effectiveBorder = border ?: if (isCrimsonCard) {
+        BorderStroke(2.dp, com.myplayer.app.ui.theme.CrimsonDayInk)
+    } else {
+        null
+    }
+    val cardShape = com.myplayer.app.ui.theme.themeShape(28.dp)
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = cardShape,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        border = border,
+        border = effectiveBorder,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
+            .brutalistShadow(offsetX = 4.dp, offsetY = 4.dp)
     ) {
         Column(content = content)
     }
@@ -269,7 +292,7 @@ fun OpenTuneBetaTag(modifier: Modifier = Modifier, text: String = "Beta") {
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.tertiary,
         modifier = modifier
-            .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.16f), RoundedCornerShape(6.dp))
+            .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.16f), themeShape(6.dp))
             .padding(horizontal = 6.dp, vertical = 2.dp)
     )
 }
@@ -307,7 +330,9 @@ fun OpenTuneSettingRow(
     trailing: (@Composable () -> Unit)? = null,
     below: (@Composable ColumnScope.() -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
-    badge: String? = null
+    badge: String? = null,
+    iconBgColor: Color? = null,
+    iconTintColor: Color? = null
 ) {
     val alpha = if (enabled) 1f else 0.45f
     Column(
@@ -324,14 +349,14 @@ fun OpenTuneSettingRow(
                 Box(
                     modifier = Modifier
                         .size(38.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)),
+                        .clip(themeShape(12.dp))
+                        .background(iconBgColor ?: MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
+                        tint = (iconTintColor ?: MaterialTheme.colorScheme.onSurface).copy(alpha = alpha),
                         modifier = Modifier.size(21.dp)
                     )
                 }
@@ -405,7 +430,9 @@ fun OpenTuneNavRow(
     dot: Boolean = false,
     leading: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
-    badge: String? = null
+    badge: String? = null,
+    iconBgColor: Color? = null,
+    iconTintColor: Color? = null
 ) {
     val alpha = if (enabled) 1f else 0.45f
     OpenTuneSettingRow(
@@ -416,6 +443,8 @@ fun OpenTuneNavRow(
         onClick = onClick,
         leading = leading,
         badge = badge,
+        iconBgColor = iconBgColor,
+        iconTintColor = iconTintColor,
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (dot) {
@@ -423,7 +452,7 @@ fun OpenTuneNavRow(
                         Modifier
                             .padding(end = 8.dp)
                             .size(8.dp)
-                            .clip(CircleShape)
+                            .clip(themeCircleOrSquare())
                             .background(Color(0xFF34D399))
                     )
                 }
@@ -456,14 +485,19 @@ fun <T> OpenTunePillSegmented(
 ) {
     if (options.isEmpty()) return
     val c = MaterialTheme.colorScheme
+    val isCrimsonSeg = com.myplayer.app.ui.theme.ThemeState.isCrimsonTheme
+    val outerSegShape = com.myplayer.app.ui.theme.themeShape(16.dp)
+    val innerSegShape = com.myplayer.app.ui.theme.themeShape(12.dp)
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val segment = (maxWidth - 10.dp) / options.size
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(48.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(c.surfaceContainerHighest.copy(alpha = 0.7f))
+                .brutalistShadow(offsetX = 3.dp, offsetY = 3.dp)
+                .clip(outerSegShape)
+                .background(if (isCrimsonSeg) Color.White else c.surfaceContainerHighest.copy(alpha = 0.7f))
+                .then(if (isCrimsonSeg) Modifier.border(BorderStroke(2.dp, com.myplayer.app.ui.theme.CrimsonDayInk), outerSegShape) else Modifier)
                 .padding(4.dp)
         ) {
             val index = options.indexOf(selected).coerceAtLeast(0)
@@ -477,8 +511,8 @@ fun <T> OpenTunePillSegmented(
                     .offset { IntOffset(x.roundToPx(), 0) }
                     .width(segment)
                     .fillMaxHeight()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(c.onSurface)
+                    .clip(innerSegShape)
+                    .background(if (isCrimsonSeg) com.myplayer.app.ui.theme.CrimsonHeroRed else c.onSurface)
             )
             Row(
                 Modifier
@@ -496,7 +530,7 @@ fun <T> OpenTunePillSegmented(
                         Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(themeShape(12.dp))
                             .selectable(
                                 selected = i == index,
                                 role = Role.RadioButton,
@@ -546,8 +580,16 @@ fun OpenTuneSpeedDialSection(
     val perPage = 9
     val pageCount = (shown.size + perPage - 1) / perPage
     val pagerState = rememberPagerState(pageCount = { pageCount })
+    val isCrimson = com.myplayer.app.ui.theme.ThemeState.isCrimsonTheme
+    val avatarBlock = if (isCrimson) com.myplayer.app.ui.theme.crimsonPosterBlock(0) else null
+    val avatarShape = com.myplayer.app.ui.theme.themeCircleOrSquare()
 
-    Column(modifier = modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp)) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .crimsonPosterBand(3, topBorder = false, bottomBorder = true)
+            .padding(top = if (isCrimson) 12.dp else 6.dp, bottom = if (isCrimson) 14.dp else 8.dp)
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -558,8 +600,13 @@ fun OpenTuneSpeedDialSection(
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    .brutalistShadow(offsetX = 3.dp, offsetY = 3.dp)
+                    .clip(avatarShape)
+                    .background(avatarBlock?.bg ?: MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .then(
+                        if (avatarBlock != null) Modifier.border(BorderStroke(2.dp, avatarBlock.border), avatarShape)
+                        else Modifier
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 val initial = userName.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "M"
@@ -567,7 +614,7 @@ fun OpenTuneSpeedDialSection(
                     text = initial,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = avatarBlock?.fg ?: MaterialTheme.colorScheme.primary
                 )
             }
             Spacer(Modifier.width(12.dp))
@@ -618,11 +665,13 @@ fun OpenTuneSpeedDialSection(
                     for (row in 0 until (pageItems + 2) / 3) {
                         Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                             for (col in 0 until 3) {
-                                val item = shown.getOrNull(page * perPage + row * 3 + col)
+                                val tileIdx = page * perPage + row * 3 + col
+                                val item = shown.getOrNull(tileIdx)
                                 if (item != null) {
                                     SpeedDialSquareTile(
                                         item = item,
                                         tileSize = tileSize,
+                                        tileIndex = tileIdx,
                                         modifier = Modifier.size(tileSize)
                                     )
                                 } else {
@@ -646,7 +695,7 @@ fun OpenTuneSpeedDialSection(
                         Modifier
                             .padding(horizontal = 3.dp)
                             .size(if (active) 7.dp else 6.dp)
-                            .clip(CircleShape)
+                            .clip(themeCircleOrSquare())
                             .background(
                                 MaterialTheme.colorScheme.onSurface.copy(alpha = if (active) 0.9f else 0.28f)
                             )
@@ -661,12 +710,21 @@ fun OpenTuneSpeedDialSection(
 private fun SpeedDialSquareTile(
     item: OpenTuneSpeedDialItem,
     tileSize: Dp,
+    tileIndex: Int = 0,
     modifier: Modifier = Modifier
 ) {
+    val isCrimson = com.myplayer.app.ui.theme.ThemeState.isCrimsonTheme
+    val tileShape = com.myplayer.app.ui.theme.themeShape(14.dp)
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .brutalistShadow(offsetX = 3.dp, offsetY = 3.dp)
+            .clip(tileShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .then(
+                if (isCrimson) {
+                    Modifier.border(BorderStroke(2.dp, com.myplayer.app.ui.theme.CrimsonDayInk), tileShape)
+                } else Modifier
+            )
             .bouncyPopClick(onClick = item.onPlay)
     ) {
         AlbumArtImage(
@@ -674,7 +732,7 @@ private fun SpeedDialSquareTile(
             title = item.title,
             artist = item.subtitle,
             size = tileSize,
-            shape = RoundedCornerShape(14.dp),
+            shape = tileShape,
             iconSize = 32.dp,
             modifier = Modifier.fillMaxSize()
         )
@@ -752,7 +810,7 @@ fun OpenTuneSpeedDialFullDialog(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .aspectRatio(1f)
-                                    .clip(RoundedCornerShape(16.dp))
+                                    .clip(themeShape(16.dp))
                                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                             ) {
                                 AlbumArtImage(
@@ -760,7 +818,7 @@ fun OpenTuneSpeedDialFullDialog(
                                     title = item.title,
                                     artist = item.subtitle,
                                     size = 112.dp,
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = themeShape(16.dp),
                                     modifier = Modifier.fillMaxSize()
                                 )
                             }
@@ -821,16 +879,39 @@ fun OpenTuneDaylistHeroCard(
         }
     }
 
+    val isCrimson = com.myplayer.app.ui.theme.ThemeState.isCrimsonTheme
+    val heroShape = com.myplayer.app.ui.theme.themeShape(26.dp)
+    val collageShape = com.myplayer.app.ui.theme.themeShape(18.dp)
+    val effectiveGradient = if (isCrimson) {
+        listOf(
+            com.myplayer.app.ui.theme.CrimsonHeroRed,
+            com.myplayer.app.ui.theme.CrimsonHeroRed
+        )
+    } else {
+        gradientColors
+    }
+    val heroBorder = if (isCrimson) {
+        BorderStroke(2.5.dp, com.myplayer.app.ui.theme.CrimsonDayInk)
+    } else {
+        BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))
+    }
+    val badgeAccent = if (isCrimson) {
+        com.myplayer.app.ui.theme.CrimsonGold
+    } else {
+        Color(0xFFD2F83A)
+    }
+
     val covers = songs.take(4)
     Surface(
-        shape = RoundedCornerShape(26.dp),
+        shape = heroShape,
         color = Color.Transparent,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(26.dp))
-            .background(Brush.linearGradient(gradientColors))
-            .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.12f)), RoundedCornerShape(26.dp))
+            .padding(horizontal = 20.dp, vertical = 10.dp)
+            .brutalistShadow(offsetX = 5.dp, offsetY = 5.dp)
+            .clip(heroShape)
+            .background(Brush.linearGradient(effectiveGradient))
+            .border(heroBorder, heroShape)
             .bouncyPopClick(onClick = onPlayMix)
     ) {
         Row(
@@ -843,8 +924,9 @@ fun OpenTuneDaylistHeroCard(
             Box(
                 modifier = Modifier
                     .size(84.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(collageShape)
                     .background(Color.Black.copy(alpha = 0.3f))
+                    .then(if (isCrimson) Modifier.border(BorderStroke(2.dp, com.myplayer.app.ui.theme.CrimsonDayInk), collageShape) else Modifier)
             ) {
                 Column(Modifier.fillMaxSize()) {
                     Row(Modifier.weight(1f).fillMaxWidth()) {
@@ -853,7 +935,7 @@ fun OpenTuneDaylistHeroCard(
                             title = covers.getOrNull(0)?.title,
                             artist = covers.getOrNull(0)?.artist,
                             size = 42.dp,
-                            shape = RoundedCornerShape(0.dp),
+                            shape = themeShape(0.dp),
                             modifier = Modifier.weight(1f).fillMaxHeight()
                         )
                         AlbumArtImage(
@@ -861,7 +943,7 @@ fun OpenTuneDaylistHeroCard(
                             title = covers.getOrNull(1)?.title,
                             artist = covers.getOrNull(1)?.artist,
                             size = 42.dp,
-                            shape = RoundedCornerShape(0.dp),
+                            shape = themeShape(0.dp),
                             modifier = Modifier.weight(1f).fillMaxHeight()
                         )
                     }
@@ -871,7 +953,7 @@ fun OpenTuneDaylistHeroCard(
                             title = covers.getOrNull(2)?.title,
                             artist = covers.getOrNull(2)?.artist,
                             size = 42.dp,
-                            shape = RoundedCornerShape(0.dp),
+                            shape = themeShape(0.dp),
                             modifier = Modifier.weight(1f).fillMaxHeight()
                         )
                         AlbumArtImage(
@@ -879,7 +961,7 @@ fun OpenTuneDaylistHeroCard(
                             title = covers.getOrNull(3)?.title,
                             artist = covers.getOrNull(3)?.artist,
                             size = 42.dp,
-                            shape = RoundedCornerShape(0.dp),
+                            shape = themeShape(0.dp),
                             modifier = Modifier.weight(1f).fillMaxHeight()
                         )
                     }
@@ -893,7 +975,7 @@ fun OpenTuneDaylistHeroCard(
                     Icon(
                         imageVector = Icons.Filled.AutoAwesome,
                         contentDescription = null,
-                        tint = Color(0xFFD2F83A),
+                        tint = badgeAccent,
                         modifier = Modifier.size(14.dp)
                     )
                     Spacer(Modifier.width(5.dp))
@@ -901,7 +983,7 @@ fun OpenTuneDaylistHeroCard(
                         text = "DAYLIST • FOR RIGHT NOW",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFFD2F83A),
+                        color = badgeAccent,
                         letterSpacing = 0.8.sp
                     )
                 }
@@ -930,7 +1012,7 @@ fun OpenTuneDaylistHeroCard(
                 modifier = Modifier
                     .size(44.dp)
                     .shadow(6.dp, CircleShape)
-                    .clip(CircleShape)
+                    .clip(themeCircleOrSquare())
                     .background(Color.White),
                 contentAlignment = Alignment.Center
             ) {
@@ -959,129 +1041,181 @@ fun OpenTuneQuickPicksSection(
     if (shown.isEmpty()) return
     val pageCount = (shown.size + 3) / 4
     val pagerState = rememberPagerState(pageCount = { pageCount })
+    val isCrimson = com.myplayer.app.ui.theme.ThemeState.isCrimsonTheme
+    val tealBlock = if (isCrimson) com.myplayer.app.ui.theme.crimsonPosterBlock(1) else null
 
-    Column(modifier = modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = "START RADIO FROM A SONG",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    letterSpacing = 0.8.sp
-                )
-                Text(
-                    text = "Quick picks",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                IconButton(
-                    onClick = onOpenRecents,
-                    modifier = Modifier
-                        .size(38.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.History,
-                        contentDescription = "Recently played",
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(19.dp)
+    val innerContent: @Composable () -> Unit = {
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = if (tealBlock != null) 14.dp else 8.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = "START RADIO FROM A SONG",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = tealBlock?.badgeBg ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                        letterSpacing = 0.8.sp
+                    )
+                    Text(
+                        text = "Quick picks",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = tealBlock?.fg ?: MaterialTheme.colorScheme.onSurface
                     )
                 }
-                FilledTonalButton(
-                    onClick = onPlayAll,
-                    shape = RoundedCornerShape(20.dp),
-                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                    modifier = Modifier.height(36.dp)
-                ) {
-                    Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Play all", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                }
-            }
-        }
-
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(66.dp * 4),
-            contentPadding = PaddingValues(start = 20.dp, end = 44.dp),
-            pageSpacing = 12.dp,
-            verticalAlignment = Alignment.Top
-        ) { page ->
-            Column(Modifier.fillMaxWidth()) {
-                for (i in page * 4 until minOf(page * 4 + 4, shown.size)) {
-                    val song = shown[i]
-                    val isPlaying = currentPlayingId != null && currentPlayingId == song.videoId
-                    Row(
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val recentsShape = com.myplayer.app.ui.theme.themeCircleOrSquare()
+                    IconButton(
+                        onClick = onOpenRecents,
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(64.dp)
-                            .clip(RoundedCornerShape(14.dp))
+                            .size(38.dp)
+                            .brutalistShadow(offsetX = 3.dp, offsetY = 3.dp)
+                            .clip(recentsShape)
                             .background(
-                                if (isPlaying) MaterialTheme.colorScheme.surfaceContainerHigh
-                                else Color.Transparent
+                                if (tealBlock != null) Color.White
+                                else MaterialTheme.colorScheme.surfaceContainerHigh
                             )
-                            .clickable { onPlaySongAt(i) }
-                            .padding(horizontal = 8.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .then(if (tealBlock != null) Modifier.border(BorderStroke(2.dp, com.myplayer.app.ui.theme.CrimsonDayInk), recentsShape) else Modifier)
                     ) {
-                        AlbumArtImage(
-                            uri = song.thumbnailUrl,
-                            title = song.title,
-                            artist = song.artist,
-                            size = 48.dp,
-                            shape = RoundedCornerShape(10.dp),
-                            iconSize = 22.dp
+                        Icon(
+                            imageVector = Icons.Filled.History,
+                            contentDescription = "Recently played",
+                            tint = if (tealBlock != null) com.myplayer.app.ui.theme.CrimsonDayInk else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(19.dp)
                         )
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                text = song.title,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = if (isPlaying) FontWeight.Bold else FontWeight.SemiBold,
-                                color = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = song.artist,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                    }
+                    if (tealBlock != null) {
+                        Button(
+                            onClick = onPlayAll,
+                            shape = com.myplayer.app.ui.theme.themeShape(20.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = tealBlock.badgeBg,
+                                contentColor = tealBlock.badgeFg
+                            ),
+                            border = BorderStroke(2.dp, com.myplayer.app.ui.theme.CrimsonDayInk),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                            modifier = Modifier
+                                .height(36.dp)
+                                .brutalistShadow(offsetX = 3.dp, offsetY = 3.dp)
+                        ) {
+                            Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Play all", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                         }
-                        if (isPlaying) {
-                            Icon(
-                                imageVector = Icons.Filled.Equalizer,
-                                contentDescription = "Playing",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp).padding(end = 4.dp)
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Filled.PlayArrow,
-                                contentDescription = "Play",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                modifier = Modifier.size(20.dp)
-                            )
+                    } else {
+                        FilledTonalButton(
+                            onClick = onPlayAll,
+                            shape = themeShape(20.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                            modifier = Modifier.height(36.dp)
+                        ) {
+                            Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Play all", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
             }
+
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(66.dp * 4),
+                contentPadding = PaddingValues(start = 20.dp, end = 44.dp),
+                pageSpacing = 12.dp,
+                verticalAlignment = Alignment.Top
+            ) { page ->
+                Column(Modifier.fillMaxWidth()) {
+                    for (i in page * 4 until minOf(page * 4 + 4, shown.size)) {
+                        val song = shown[i]
+                        val isPlaying = currentPlayingId != null && currentPlayingId == song.videoId
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(64.dp)
+                                .clip(themeShape(14.dp))
+                                .background(
+                                    when {
+                                        isPlaying && tealBlock != null -> Color.White.copy(alpha = 0.16f)
+                                        isPlaying -> MaterialTheme.colorScheme.surfaceContainerHigh
+                                        else -> Color.Transparent
+                                    }
+                                )
+                                .clickable { onPlaySongAt(i) }
+                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            AlbumArtImage(
+                                uri = song.thumbnailUrl,
+                                title = song.title,
+                                artist = song.artist,
+                                size = 48.dp,
+                                shape = themeShape(10.dp),
+                                iconSize = 22.dp
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = song.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = if (isPlaying) FontWeight.Bold else FontWeight.SemiBold,
+                                    color = when {
+                                        isPlaying && tealBlock != null -> tealBlock.badgeBg
+                                        isPlaying -> MaterialTheme.colorScheme.primary
+                                        tealBlock != null -> tealBlock.fg
+                                        else -> MaterialTheme.colorScheme.onSurface
+                                    },
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = song.artist,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = tealBlock?.mutedFg ?: MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            if (isPlaying) {
+                                Icon(
+                                    imageVector = Icons.Filled.Equalizer,
+                                    contentDescription = "Playing",
+                                    tint = tealBlock?.badgeBg ?: MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp).padding(end = 4.dp)
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Filled.PlayArrow,
+                                    contentDescription = "Play",
+                                    tint = (tealBlock?.fg ?: MaterialTheme.colorScheme.onSurfaceVariant).copy(alpha = 0.78f),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (tealBlock != null) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .crimsonPosterBand(1, topBorder = true, bottomBorder = true)
+        ) {
+            innerContent()
+        }
+    } else {
+        Box(modifier = modifier.fillMaxWidth()) {
+            innerContent()
         }
     }
 }
@@ -1164,39 +1298,69 @@ fun OpenTuneMadeForYouMixesShelf(
 
     if (mixes.isEmpty()) return
 
-    Column(modifier = modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    val isCrimson = com.myplayer.app.ui.theme.ThemeState.isCrimsonTheme
+    val mixCardShape = com.myplayer.app.ui.theme.themeShape(24.dp)
+    val mixCoverShape = com.myplayer.app.ui.theme.themeShape(18.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .crimsonPosterBand(2, topBorder = false, bottomBorder = true)
+            .padding(vertical = if (isCrimson) 12.dp else 8.dp)
+    ) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
             Text(
                 text = "FROM YOUR LISTENING & TASTE",
                 style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.Bold,
+                color = if (isCrimson) com.myplayer.app.ui.theme.CrimsonGold else MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 0.8.sp
             )
             Text(
                 text = "Made for you today",
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
+                fontWeight = if (isCrimson) FontWeight.ExtraBold else FontWeight.Bold,
+                color = if (isCrimson) Color.White else MaterialTheme.colorScheme.onSurface
             )
         }
 
+        val mixBlockIndices = remember { listOf(3, 0, 1, 4) } // Gold, Red, Green, Magenta
+
         LazyRow(
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            items(mixes, key = { it.id }) { mix ->
+            items(mixes.indices.toList(), key = { idx -> mixes[idx].id }) { mixIdx ->
+                val mix = mixes[mixIdx]
                 val covers = mix.songs.take(4)
+                val mixBlock = if (isCrimson) {
+                    com.myplayer.app.ui.theme.crimsonPosterBlock(mixBlockIndices[mixIdx % mixBlockIndices.size])
+                } else null
                 Column(
                     modifier = Modifier
-                        .width(164.dp)
-                        .bouncyPopClick { onPlayMix(mix.songs) }
+                        .width(172.dp)
+                        .then(
+                            if (mixBlock != null) {
+                                Modifier
+                                    .brutalistShadow(offsetX = 4.dp, offsetY = 4.dp, enabled = true)
+                                    .clip(mixCardShape)
+                                    .background(mixBlock.bg)
+                                    .border(BorderStroke(2.dp, mixBlock.border), mixCardShape)
+                                    .bouncyPopClick { onPlayMix(mix.songs) }
+                                    .padding(8.dp)
+                            } else {
+                                Modifier
+                                    .width(164.dp)
+                                    .bouncyPopClick { onPlayMix(mix.songs) }
+                            }
+                        )
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(164.dp)
-                            .clip(RoundedCornerShape(22.dp))
+                            .fillMaxWidth()
+                            .height(156.dp)
+                            .clip(mixCoverShape)
                             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .then(if (isCrimson) Modifier.border(BorderStroke(1.5.dp, com.myplayer.app.ui.theme.CrimsonDayInk), mixCoverShape) else Modifier)
                     ) {
                         Column(Modifier.fillMaxSize()) {
                             Row(Modifier.weight(1f).fillMaxWidth()) {
@@ -1205,7 +1369,7 @@ fun OpenTuneMadeForYouMixesShelf(
                                     title = covers.getOrNull(0)?.title,
                                     artist = covers.getOrNull(0)?.artist,
                                     size = 82.dp,
-                                    shape = RoundedCornerShape(0.dp),
+                                    shape = themeShape(0.dp),
                                     modifier = Modifier.weight(1f).fillMaxHeight()
                                 )
                                 AlbumArtImage(
@@ -1213,7 +1377,7 @@ fun OpenTuneMadeForYouMixesShelf(
                                     title = covers.getOrNull(1)?.title,
                                     artist = covers.getOrNull(1)?.artist,
                                     size = 82.dp,
-                                    shape = RoundedCornerShape(0.dp),
+                                    shape = themeShape(0.dp),
                                     modifier = Modifier.weight(1f).fillMaxHeight()
                                 )
                             }
@@ -1223,7 +1387,7 @@ fun OpenTuneMadeForYouMixesShelf(
                                     title = covers.getOrNull(2)?.title,
                                     artist = covers.getOrNull(2)?.artist,
                                     size = 82.dp,
-                                    shape = RoundedCornerShape(0.dp),
+                                    shape = themeShape(0.dp),
                                     modifier = Modifier.weight(1f).fillMaxHeight()
                                 )
                                 AlbumArtImage(
@@ -1231,7 +1395,7 @@ fun OpenTuneMadeForYouMixesShelf(
                                     title = covers.getOrNull(3)?.title,
                                     artist = covers.getOrNull(3)?.artist,
                                     size = 82.dp,
-                                    shape = RoundedCornerShape(0.dp),
+                                    shape = themeShape(0.dp),
                                     modifier = Modifier.weight(1f).fillMaxHeight()
                                 )
                             }
@@ -1253,12 +1417,12 @@ fun OpenTuneMadeForYouMixesShelf(
                             text = mix.badge,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color.White,
+                            color = mixBlock?.badgeFg ?: Color.White,
                             modifier = Modifier
                                 .align(Alignment.TopStart)
                                 .padding(10.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(mix.accentColor.copy(alpha = 0.9f))
+                                .clip(themeShape(8.dp))
+                                .background(mixBlock?.badgeBg ?: mix.accentColor.copy(alpha = 0.9f))
                                 .padding(horizontal = 8.dp, vertical = 3.dp)
                         )
 
@@ -1268,7 +1432,7 @@ fun OpenTuneMadeForYouMixesShelf(
                                 .align(Alignment.BottomEnd)
                                 .padding(10.dp)
                                 .size(36.dp)
-                                .clip(CircleShape)
+                                .clip(themeCircleOrSquare())
                                 .background(Color.White),
                             contentAlignment = Alignment.Center
                         ) {
@@ -1286,16 +1450,18 @@ fun OpenTuneMadeForYouMixesShelf(
                         text = mix.title,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = mixBlock?.fg ?: MaterialTheme.colorScheme.onSurface,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = if (mixBlock != null) 4.dp else 0.dp)
                     )
                     Text(
                         text = mix.subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = mixBlock?.mutedFg ?: MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = if (mixBlock != null) 4.dp else 0.dp, vertical = 2.dp)
                     )
                 }
             }
@@ -1367,7 +1533,7 @@ fun OpenTuneRecentsBottomSheet(
                                 title = song.title,
                                 artist = song.artist,
                                 size = 132.dp,
-                                shape = RoundedCornerShape(16.dp)
+                                shape = themeShape(16.dp)
                             )
                             Spacer(Modifier.height(6.dp))
                             Text(
@@ -1398,7 +1564,7 @@ fun OpenTuneRecentsBottomSheet(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(themeShape(14.dp))
                                 .clickable {
                                     onPlaySongAt(index)
                                     onDismiss()
@@ -1411,7 +1577,7 @@ fun OpenTuneRecentsBottomSheet(
                                 title = song.title,
                                 artist = song.artist,
                                 size = 46.dp,
-                                shape = RoundedCornerShape(10.dp)
+                                shape = themeShape(10.dp)
                             )
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
@@ -1579,7 +1745,7 @@ fun OpenTuneRecognizeDialog(
                         modifier = Modifier
                             .size(orbSize)
                             .shadow(18.dp, CircleShape)
-                            .clip(CircleShape)
+                            .clip(themeCircleOrSquare())
                             .background(
                                 Brush.linearGradient(
                                     listOf(
@@ -1638,7 +1804,7 @@ fun OpenTuneRecognizeDialog(
                 if (isListening) {
                     Spacer(Modifier.height(10.dp))
                     Surface(
-                        shape = RoundedCornerShape(999.dp),
+                        shape = themeShape(999.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHighest
                     ) {
                         Text(
@@ -1656,7 +1822,7 @@ fun OpenTuneRecognizeDialog(
                 AnimatedVisibility(visible = matchedSong != null) {
                     matchedSong?.let { found ->
                         Surface(
-                            shape = RoundedCornerShape(24.dp),
+                            shape = themeShape(24.dp),
                             color = MaterialTheme.colorScheme.surfaceContainerHigh,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
                             modifier = Modifier.fillMaxWidth()
@@ -1668,7 +1834,7 @@ fun OpenTuneRecognizeDialog(
                                         title = found.title,
                                         artist = found.artist,
                                         size = 72.dp,
-                                        shape = RoundedCornerShape(16.dp)
+                                        shape = themeShape(16.dp)
                                     )
                                     Spacer(Modifier.width(14.dp))
                                     Column(Modifier.weight(1f)) {
@@ -1710,7 +1876,7 @@ fun OpenTuneRecognizeDialog(
                                         onPlayMatchedSong(found.title, found.artist, found.coverUrl)
                                         onDismiss()
                                     },
-                                    shape = RoundedCornerShape(16.dp),
+                                    shape = themeShape(16.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Icon(Icons.Filled.PlayArrow, contentDescription = null)
@@ -1738,7 +1904,7 @@ fun OpenTuneRecognizeDialog(
                     ) {
                         items(historyList, key = { "${it.title}_${it.recognizedAtMs}" }) { item ->
                             Surface(
-                                shape = RoundedCornerShape(16.dp),
+                                shape = themeShape(16.dp),
                                 color = MaterialTheme.colorScheme.surfaceContainer,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -1756,7 +1922,7 @@ fun OpenTuneRecognizeDialog(
                                         title = item.title,
                                         artist = item.artist,
                                         size = 44.dp,
-                                        shape = RoundedCornerShape(10.dp)
+                                        shape = themeShape(10.dp)
                                     )
                                     Spacer(Modifier.width(12.dp))
                                     Column(Modifier.weight(1f)) {
@@ -1814,7 +1980,7 @@ fun OpenTuneAutoEqDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(28.dp),
+        shape = themeShape(28.dp),
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -1839,7 +2005,7 @@ fun OpenTuneAutoEqDialog(
                     placeholder = { Text("e.g. Sony WH-1000XM5, Galaxy Buds, HD 650") },
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = themeShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -1847,7 +2013,7 @@ fun OpenTuneAutoEqDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(themeShape(12.dp))
                             .background(MaterialTheme.colorScheme.primaryContainer)
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -1892,7 +2058,7 @@ fun OpenTuneAutoEqDialog(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(themeShape(12.dp))
                                     .background(
                                         if (isSelected) MaterialTheme.colorScheme.surfaceContainerHighest
                                         else Color.Transparent
@@ -1970,7 +2136,7 @@ fun OpenTuneSponsorBlockDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(28.dp),
+        shape = themeShape(28.dp),
         title = {
             Text("Skip in music videos (SponsorBlock)", fontWeight = FontWeight.Bold)
         },
@@ -1986,7 +2152,7 @@ fun OpenTuneSponsorBlockDialog(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(themeShape(14.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .clickable {
                             val next = !OpenTuneUiPrefs.sponsorBlockEnabled
@@ -2047,7 +2213,7 @@ fun OpenTuneSponsorBlockDialog(
             }
         },
         confirmButton = {
-            Button(onClick = onDismiss, shape = RoundedCornerShape(14.dp)) {
+            Button(onClick = onDismiss, shape = themeShape(14.dp)) {
                 Text("Done", fontWeight = FontWeight.Bold)
             }
         }
@@ -2077,7 +2243,7 @@ fun OpenTuneCastDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(28.dp),
+        shape = themeShape(28.dp),
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Cast, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -2113,7 +2279,7 @@ fun OpenTuneCastDialog(
                     devices.forEach { device: CastSpeakerDevice ->
                         val isConnected = activeDevice?.id == device.id
                         Surface(
-                            shape = RoundedCornerShape(14.dp),
+                            shape = themeShape(14.dp),
                             color = if (isConnected) MaterialTheme.colorScheme.primaryContainer
                             else MaterialTheme.colorScheme.surfaceContainerHigh,
                             modifier = Modifier.fillMaxWidth()
@@ -2148,7 +2314,7 @@ fun OpenTuneCastDialog(
                             isScanning = false
                         }
                     },
-                    shape = RoundedCornerShape(14.dp),
+                    shape = themeShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -2251,12 +2417,12 @@ fun OpenTuneReplayDialog(
                 // Hero Listening Poster Card
                 item {
                     Surface(
-                        shape = RoundedCornerShape(28.dp),
+                        shape = themeShape(28.dp),
                         color = Color.Transparent,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp, vertical = 10.dp)
-                            .clip(RoundedCornerShape(28.dp))
+                            .clip(themeShape(28.dp))
                             .background(
                                 Brush.linearGradient(
                                     listOf(Color(0xFF5E1C5C), Color(0xFF2E1030), Color(0xFF15558A))
@@ -2306,7 +2472,7 @@ fun OpenTuneReplayDialog(
                                         title = artist,
                                         artist = artist,
                                         size = 76.dp,
-                                        shape = CircleShape
+                                        shape = themeCircleOrSquare()
                                     )
                                     Spacer(Modifier.height(6.dp))
                                     Text(
@@ -2344,7 +2510,7 @@ fun OpenTuneReplayDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 4.dp)
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(themeShape(16.dp))
                                 .background(MaterialTheme.colorScheme.surfaceContainer)
                                 .clickable {
                                     onPlaySong(song)
@@ -2365,7 +2531,7 @@ fun OpenTuneReplayDialog(
                                 title = song.title,
                                 artist = song.artist,
                                 size = 46.dp,
-                                shape = RoundedCornerShape(10.dp)
+                                shape = themeShape(10.dp)
                             )
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
@@ -2426,7 +2592,7 @@ fun OpenTuneMultiOutputStudioDialog(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 12.dp, vertical = 20.dp),
-            shape = RoundedCornerShape(28.dp),
+            shape = themeShape(28.dp),
             color = MaterialTheme.colorScheme.background
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
@@ -2440,7 +2606,7 @@ fun OpenTuneMultiOutputStudioDialog(
                     Box(
                         modifier = Modifier
                             .size(42.dp)
-                            .clip(CircleShape)
+                            .clip(themeCircleOrSquare())
                             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
                         contentAlignment = Alignment.Center
                     ) {
@@ -2490,7 +2656,7 @@ fun OpenTuneMultiOutputStudioDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
-                            shape = RoundedCornerShape(22.dp),
+                            shape = themeShape(22.dp),
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
                         ) {
@@ -2499,7 +2665,7 @@ fun OpenTuneMultiOutputStudioDialog(
                                     Box(
                                         modifier = Modifier
                                             .size(10.dp)
-                                            .clip(CircleShape)
+                                            .clip(themeCircleOrSquare())
                                             .background(
                                                 if (state.ignoreAudioFocus || state.pinnedDeviceId != null)
                                                     Color(0xFF10B981)
@@ -2529,11 +2695,11 @@ fun OpenTuneMultiOutputStudioDialog(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Surface(
-                                            shape = RoundedCornerShape(12.dp),
+                                            shape = themeShape(12.dp),
                                             color = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(12.dp))
+                                                .clip(themeShape(12.dp))
                                                 .clickable { manager.resyncExternalAudioStreams(silent = false) }
                                         ) {
                                             Row(
@@ -2558,11 +2724,11 @@ fun OpenTuneMultiOutputStudioDialog(
                                         }
                                         if (state.activeScenario == com.myplayer.app.playback.MultiOutputScenario.SCENARIO_1_MYPLAYER_BT_REELS_PHONE) {
                                             Surface(
-                                                shape = RoundedCornerShape(12.dp),
+                                                shape = themeShape(12.dp),
                                                 color = MaterialTheme.colorScheme.tertiary,
                                                 modifier = Modifier
                                                     .weight(1f)
-                                                    .clip(RoundedCornerShape(12.dp))
+                                                    .clip(themeShape(12.dp))
                                                     .clickable { manager.openSystemMediaOutputSwitcher(context) }
                                             ) {
                                                 Row(
@@ -2657,12 +2823,12 @@ fun OpenTuneMultiOutputStudioDialog(
                                     ).forEach { (vol, label) ->
                                         val isSelected = kotlin.math.abs(state.independentAppVolume - vol) < 0.03f
                                         Surface(
-                                            shape = RoundedCornerShape(999.dp),
+                                            shape = themeShape(999.dp),
                                             color = if (isSelected) MaterialTheme.colorScheme.primary
                                             else MaterialTheme.colorScheme.surfaceContainerHighest,
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .clip(RoundedCornerShape(999.dp))
+                                                .clip(themeShape(999.dp))
                                                 .clickable { manager.setIndependentAppVolume(vol) }
                                         ) {
                                             Text(
@@ -2692,9 +2858,9 @@ fun OpenTuneMultiOutputStudioDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 5.dp)
-                                .clip(RoundedCornerShape(20.dp))
+                                .clip(themeShape(20.dp))
                                 .clickable { manager.applyScenario(scenario) },
-                            shape = RoundedCornerShape(20.dp),
+                            shape = themeShape(20.dp),
                             color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                             else MaterialTheme.colorScheme.surfaceContainer,
                             border = BorderStroke(
@@ -2733,7 +2899,7 @@ fun OpenTuneMultiOutputStudioDialog(
                                             )
                                             Spacer(Modifier.width(6.dp))
                                             Surface(
-                                                shape = RoundedCornerShape(999.dp),
+                                                shape = themeShape(999.dp),
                                                 color = if (selected) MaterialTheme.colorScheme.primary
                                                 else MaterialTheme.colorScheme.surfaceContainerHighest
                                             ) {
@@ -2767,7 +2933,7 @@ fun OpenTuneMultiOutputStudioDialog(
                                 if (selected && scenario == com.myplayer.app.playback.MultiOutputScenario.SCENARIO_1_MYPLAYER_BT_REELS_PHONE) {
                                     Spacer(Modifier.height(10.dp))
                                     Surface(
-                                        shape = RoundedCornerShape(14.dp),
+                                        shape = themeShape(14.dp),
                                         color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
@@ -2788,14 +2954,14 @@ fun OpenTuneMultiOutputStudioDialog(
                                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                                 Button(
                                                     onClick = { manager.openSystemMediaOutputSwitcher(context) },
-                                                    shape = RoundedCornerShape(12.dp),
+                                                    shape = themeShape(12.dp),
                                                     modifier = Modifier.weight(1f)
                                                 ) {
                                                     Text("Set Reels -> Phone", style = MaterialTheme.typography.labelMedium)
                                                 }
                                                 OutlinedButton(
                                                     onClick = { manager.openOemSeparateAppSoundSettings(context) },
-                                                    shape = RoundedCornerShape(12.dp),
+                                                    shape = themeShape(12.dp),
                                                     modifier = Modifier.weight(1f)
                                                 ) {
                                                     Text("OEM Separate Sound", style = MaterialTheme.typography.labelMedium)
@@ -2809,7 +2975,7 @@ fun OpenTuneMultiOutputStudioDialog(
                                 if (selected && scenario == com.myplayer.app.playback.MultiOutputScenario.SCENARIO_3_DUAL_EXTERNAL_SINKS && state.connectedDevices.isNotEmpty()) {
                                     Spacer(Modifier.height(10.dp))
                                     Surface(
-                                        shape = RoundedCornerShape(14.dp),
+                                        shape = themeShape(14.dp),
                                         color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
@@ -2827,7 +2993,7 @@ fun OpenTuneMultiOutputStudioDialog(
                                                     modifier = Modifier
                                                         .fillMaxWidth()
                                                         .padding(vertical = 3.dp)
-                                                        .clip(RoundedCornerShape(10.dp))
+                                                        .clip(themeShape(10.dp))
                                                         .background(
                                                             if (devPinned) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
                                                             else MaterialTheme.colorScheme.surfaceContainer
@@ -2891,7 +3057,7 @@ fun OpenTuneMultiOutputStudioDialog(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp, vertical = 4.dp)
-                                    .clip(RoundedCornerShape(18.dp))
+                                    .clip(themeShape(18.dp))
                                     .clickable {
                                         if (isPinned && state.pinnedDeviceId == device.id) {
                                             manager.pinSpecificDevice(null)
@@ -2899,7 +3065,7 @@ fun OpenTuneMultiOutputStudioDialog(
                                             manager.pinSpecificDevice(device)
                                         }
                                     },
-                                shape = RoundedCornerShape(18.dp),
+                                shape = themeShape(18.dp),
                                 color = if (isPinned) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                                 else MaterialTheme.colorScheme.surfaceContainer,
                                 border = if (isPinned) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
@@ -2934,7 +3100,7 @@ fun OpenTuneMultiOutputStudioDialog(
                                         )
                                     }
                                     Surface(
-                                        shape = RoundedCornerShape(999.dp),
+                                        shape = themeShape(999.dp),
                                         color = if (isPinned) MaterialTheme.colorScheme.primary
                                         else MaterialTheme.colorScheme.surfaceContainerHighest
                                     ) {

@@ -83,6 +83,10 @@ class TvExtrasViewModel @Inject constructor(
         audioPlaybackStore.setDownloadQuality(tier)
     }
 
+    fun setPhoneHiResSampleRateHz(hz: Int) = viewModelScope.launch {
+        audioPlaybackStore.setPhoneHiResSampleRateHz(hz)
+    }
+
     fun setEqEnabled(enabled: Boolean) = viewModelScope.launch {
         audioPlaybackStore.setEqEnabled(enabled)
     }
